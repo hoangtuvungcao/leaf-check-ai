@@ -1,0 +1,244 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="hero-section">
+    <h1>Chẩn Đoán Bệnh Cây Trồng bằng AI</h1>
+    <p>Công nghệ trí tuệ nhân tạo tiên tiến giúp phát hiện sớm và chính xác bệnh hại trên lá cây. Chỉ cần tải ảnh lên và
+        nhận kết quả trong vài giây.</p>
+    <div class="mt-4">
+        <a href="/downloads" class="btn btn-warning btn-lg fw-bold px-4 py-2 rounded-pill shadow-sm">
+            <i class="fab fa-android me-2"></i> Tải ứng dụng (Android)
+        </a>
+    </div>
+</div>
+<div class="upload-container glass-card">
+    <div class="upload-area" id="drop-area">
+        <input type="file" id="fileElem" accept="image/*" style="display:none">
+        <div class="upload-label">
+            <div class="upload-icon">☁️</div>
+            <p>Kéo thả ảnh vào đây hoặc bấm để chọn</p>
+            <span>Hỗ trợ JPG, PNG, JPEG (tối đa 10MB)</span>
+        </div>
+        <div id="choice-modal" class="choice-modal hidden">
+            <h3>Chọn nguồn ảnh</h3>
+            <div class="choice-buttons">
+                <button class="btn-choice" id="btn-camera-choice">
+                    <span class="icon">📸</span>
+                    <span>Chụp ảnh</span>
+                </button>
+                <button class="btn-choice" id="btn-upload-choice">
+                    <span class="icon">🖼️</span>
+                    <span>Tải ảnh lên</span>
+                </button>
+            </div>
+            <button class="btn-cancel" id="btn-cancel-choice">Hủy</button>
+        </div>
+        <div id="camera-container" class="camera-container hidden">
+            <video id="video-preview" autoplay playsinline></video>
+            <canvas id="camera-canvas" class="hidden"></canvas>
+            <div class="camera-controls">
+                <button class="btn-primary" id="btn-capture">Chụp</button>
+                <button class="btn-danger" id="btn-cancel-camera">Hủy</button>
+            </div>
+        </div>
+        <div id="preview-container" class="preview-container hidden">
+            <img id="preview-image" src="" alt="Preview">
+            <button class="btn-remove" id="btn-remove-image">✕</button>
+        </div>
+    </div>
+    <div class="actions">
+        <button id="btn-predict" class="btn-primary" disabled>
+            Phân tích ngay
+        </button>
+    </div>
+</div>
+<div id="result-section" class="result-section glass-card hidden">
+    <div class="loading-spinner hidden" id="loading">
+        <div class="spinner"></div>
+        <p>AI đang phân tích hình ảnh...</p>
+    </div>
+    <div id="result-content" class="hidden animate__animated animate__fadeIn">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Kết Quả Phân Tích</h2>
+            <a id="btn-view-report" href="#" target="_blank" class="btn btn-sm btn-outline-primary hidden">
+                <i class="fas fa-file-pdf me-1"></i> Xem Phiếu Kết Quả
+            </a>
+        </div>
+        <div class="result-details">
+            <div class="disease-name">
+                <h3>Bệnh phát hiện</h3>
+                <p id="disease-label" class="highlight">---</p>
+            </div>
+            <div class="confidence">
+                <h3>Độ tin cậy</h3>
+                <div class="progress-bar">
+                    <div id="confidence-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <span id="confidence-text" class="text-white fw-bold">0%</span>
+            </div>
+            <div class="treatment">
+                <h3>Hướng dẫn xử lý</h3>
+                <p id="treatment-info">---</p>
+            </div>
+            <div class="performance-metrics mt-3 pt-3 border-top border-secondary border-opacity-25 row text-center">
+                <div class="col-6">
+                    <span class="d-block text-secondary small">YOLO Inference</span>
+                    <span id="yolo-time" class="fw-bold text-info">--</span> <span class="small text-secondary">s</span>
+                </div>
+                <div class="col-6">
+                    <span class="d-block text-secondary small">Tổng phản hồi</span>
+                    <span id="total-time" class="fw-bold text-success">--</span> <span
+                        class="small text-secondary">s</span>
+                </div>
+            </div>
+        </div>
+        <div id="feedback-section" class="mt-4 pt-4 border-top">
+            <h4 class="text-secondary small mb-3">Kết quả không đúng? Hãy giúp AI học tốt hơn:</h4>
+            <div class="d-flex gap-2 mb-3">
+                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#feedbackModal">
+                    <i class="fas fa-exclamation-triangle"></i> Báo cáo sai sót & Đóng góp dữ liệu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg"
+            style="background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(20px);">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title text-danger fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Báo Cáo Kết
+                    Quả Sai</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-white">
+                <p class="mb-4 opacity-75">Cảm ơn bạn đã đóng góp! Dữ liệu của bạn sẽ giúp AI học hỏi và thông minh hơn
+                    sau mỗi 24h.</p>
+                <form id="feedbackForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên loại cây đúng:</label>
+                        <input type="text" class="form-control bg-dark border-secondary text-white" id="feedbackPlant"
+                            placeholder="Ví dụ: Xoài, Cà Phê..." required>
+                        <div class="form-text text-white-50">Nhập tên tiếng Việt có dấu.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên bệnh đúng:</label>
+                        <input type="text" class="form-control bg-dark border-secondary text-white" id="feedbackDisease"
+                            placeholder="Ví dụ: Thán thư, Gỉ sắt..." required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25">
+                <button type="button" class="btn btn-outline-light rounded-pill px-4"
+                    data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" id="btn-submit-modal-feedback">Gửi Báo
+                    Cáo</button>
+            </div>
+        </div>
+    </div>
+</div>
+<datalist id="plantList"></datalist>
+<datalist id="diseaseList"></datalist>
+<script>
+    // Khởi tạo global report ID cho trang index
+    window.currentReportId = null;
+</script>
+<section id="about" class="about-section">
+    <div class="section-header">
+        <h2>Giới Thiệu Dự Án</h2>
+        <p>Ứng dụng AI hỗ trợ nông nghiệp thông minh</p>
+    </div>
+    <div class="about-grid">
+        <div class="about-card glass-card">
+            <h3>Trí tuệ nhân tạo</h3>
+            <p>Sử dụng mô hình Deep Learning YOLOv8, được huấn luyện trên hàng chục nghìn hình ảnh bệnh hại trên cây
+                trồng.</p>
+        </div>
+        <div class="about-card glass-card">
+            <h3>Đa dạng cây trồng</h3>
+            <p>Hỗ trợ nhận diện 19+ loại bệnh trên các cây như: Cà chua, Khoai tây, Cà phê và nhiều loại khác.</p>
+        </div>
+        <div class="about-card glass-card">
+            <h3>Nhanh chóng</h3>
+            <p>Kết quả phân tích được trả về trong vài giây, giúp nông dân phát hiện sớm và xử lý kịp thời bệnh hại.</p>
+        </div>
+        <div class="about-card glass-card">
+            <h3>Dễ sử dụng</h3>
+            <p>Giao diện thân thiện, chỉ cần chụp ảnh lá cây bằng điện thoại và tải lên để nhận kết quả ngay lập tức.
+            </p>
+        </div>
+    </div>
+    <div class="tech-stack glass-card">
+        <h3>Công Nghệ Sử Dụng</h3>
+        <div class="tech-items">
+            <div class="tech-item">
+                <span>Python</span>
+            </div>
+            <div class="tech-item">
+                <span>YOLOv8</span>
+            </div>
+            <div class="tech-item">
+                <span>FastAPI</span>
+            </div>
+            <div class="tech-item">
+                <span>HTML/CSS/JS</span>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="team" class="team-section">
+    <div class="section-header">
+        <h2>Đội Ngũ Phát Triển</h2>
+        <p>CLB Tin học TNU - Đại học Tây Nguyên</p>
+    </div>
+    <div class="team-grid">
+        <div class="team-card glass-card">
+            <div class="team-avatar">👨‍🎓</div>
+            <h3>Nguyễn Văn Trọng</h3>
+            <p class="role">Trưởng nhóm</p>
+            <p class="desc">Phụ trách thiết kế kiến trúc hệ thống và huấn luyện mô hình AI.</p>
+        </div>
+        <div class="team-card glass-card">
+            <div class="team-avatar">👨</div>
+            <h3>Nguyễn Văn Trọng</h3>
+            <p class="role">Lập trình viên AI</p>
+            <p class="desc">Thu thập, xử lý dữ liệu và tối ưu hóa mô hình nhận diện.</p>
+        </div>
+        <div class="team-card glass-card">
+            <div class="team-avatar">👨</div>
+            <h3>Nguyễn Văn Trọng</h3>
+            <p class="role">Lập trình viên Full-stack</p>
+            <p class="desc">Phát triển giao diện người dùng và tích hợp API backend.</p>
+        </div>
+    </div>
+</section>
+<section id="photo-tips" class="tips-section">
+    <div class="section-header">
+        <h2>Mẹo Chụp Ảnh Để Có Kết Quả Chính Xác</h2>
+        <p>Làm theo hướng dẫn sau để AI nhận diện chính xác nhất</p>
+    </div>
+    <div class="tips-grid">
+        <div class="tip-card glass-card">
+            <div class="tip-icon">✅</div>
+            <h3>Nên làm</h3>
+            <ul>
+                <li>Chụp <strong>1 lá riêng lẻ</strong></li>
+                <li>Nền <strong>trơn</strong> (giấy trắng/đen)</li>
+                <li>Ánh sáng <strong>đều</strong>, không chói</li>
+                <li>Ảnh <strong>rõ nét</strong>, không bị mờ</li>
+                <li>Zoom gần để thấy chi tiết</li>
+            </ul>
+        </div>
+        <div class="tip-card glass-card">
+            <div class="tip-icon">❌</div>
+            <h3>Không nên</h3>
+            <ul>
+                <li>Ghép nhiều ảnh vào một (collage)</li>
+                <li>Nền lộn xộn (đất, cỏ, tường...)</li>
+                <li>Bóng mờ che mất một phần lá</li>
+                <li>Ảnh quá tối hoặc quá sáng</li>
+                <li>Chụp quá xa không rõ chi tiết</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

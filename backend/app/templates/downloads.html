@@ -1,0 +1,145 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 text-center">
+            <h1 class="display-4 fw-extrabold mb-3 main-title">Tải Ứng Dụng Leaf-Check AI</h1>
+            <p class="sub-text mb-5">Giải pháp chẩn đoán bệnh cây trồng bằng AI - Nhanh chóng, tiện lợi và chính xác.
+            </p>
+            <div class="download-card p-5 mb-5">
+                <div class="icon-wrapper mb-4">
+                    <i class="fab fa-android fa-4x text-success"></i>
+                </div>
+                <h2 class="h3 mb-2 fw-bold text-dark">Phiên bản Android (v1.0.0)</h2>
+                <div class="info-badge mb-4">
+                    <span><i class="fas fa-database me-1"></i> 15 MB</span>
+                    <span class="mx-2">|</span>
+                    <span><i class="fas fa-mobile-alt me-1"></i> Android 7.0+</span>
+                </div>
+                <a href="/download/apk" download="leaf_check_ai.apk"
+                    class="btn btn-download btn-lg px-5 py-3 shadow-sm">
+                    <i class="fas fa-file-download me-2"></i> Tải xuống tệp cài đặt (.apk)
+                </a>
+                <div class="warning-box mt-4">
+                    <p class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Lưu ý: Bạn cần cấp quyền <strong>"Cài đặt từ nguồn không xác định"</strong> để mở tệp.
+                    </p>
+                </div>
+            </div>
+            <div class="row text-start g-4 mt-2">
+                <div class="col-md-6">
+                    <div class="step-item">
+                        <span class="step-number">01</span>
+                        <h4 class="fw-bold text-dark">Tải tệp cài đặt</h4>
+                        <p class="text-muted">Nhấn nút tải xuống ở trên để lưu tệp (.apk) về bộ nhớ máy.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="step-item">
+                        <span class="step-number">02</span>
+                        <h4 class="fw-bold text-dark">Mở tệp đã tải</h4>
+                        <p class="text-muted">Mở ứng dụng <strong>Quản lý tệp</strong> trên điện thoại và tìm đến thư
+                            mục Downloads.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="step-item">
+                        <span class="step-number">03</span>
+                        <h4 class="fw-bold text-dark">Cấp quyền cài đặt</h4>
+                        <p class="text-muted">Nếu hệ thống chặn, hãy vào Cài đặt -> Bảo mật -> Cho phép nguồn này.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="step-item">
+                        <span class="step-number">04</span>
+                        <h4 class="fw-bold text-dark">Bắt đầu sử dụng</h4>
+                        <p class="text-muted">Mở Leaf-Check AI và hướng camera về phía lá cây để bắt đầu quét.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    /* Tổng thể */
+    body {
+        background-color: #f8f9fa;
+        color: #2d3436;
+    }
+    .main-title {
+        color: #1b4d3e;
+        font-weight: 850;
+    }
+    .sub-text {
+        color: #636e72;
+        font-size: 1.2rem;
+    }
+    /* Thẻ Download */
+    .download-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    }
+    .info-badge {
+        color: #4b6584;
+        font-weight: 600;
+        background: #f1f2f6;
+        display: inline-block;
+        padding: 6px 20px;
+        border-radius: 50px;
+    }
+    .btn-download {
+        background: #27ae60;
+        color: white !important;
+        border-radius: 50px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        border: none;
+    }
+    .btn-download:hover {
+        background: #219150;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+    }
+    .warning-box {
+        background: #fff5f5;
+        border-left: 4px solid #eb4d4b;
+        padding: 12px;
+        color: #c0392b;
+        font-size: 0.9rem;
+        border-radius: 8px;
+    }
+    /* Các bước hướng dẫn */
+    .step-item {
+        background: #fff;
+        padding: 25px;
+        border-radius: 16px;
+        height: 100%;
+        transition: 0.3s;
+        border: 1px solid #f1f2f6;
+    }
+    .step-item:hover {
+        border-color: #27ae60;
+    }
+    .step-number {
+        font-size: 0.85rem;
+        font-weight: 800;
+        background: #27ae60;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+    .text-muted {
+        color: #636e72 !important;
+        line-height: 1.5;
+    }
+    /* Icon Android */
+    .text-success {
+        color: #27ae60 !important;
+    }
+</style>
+{% endblock %}

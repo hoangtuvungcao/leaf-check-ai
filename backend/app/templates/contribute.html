@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-success text-white text-center py-4 rounded-top-4">
+                    <h2 class="fw-bold mb-0"><i class="fas fa-hand-holding-heart"></i> Đóng Góp Dữ Liệu</h2>
+                    <p class="mb-0 mt-2 opacity-75">Giúp cộng đồng và AI ngày càng thông minh hơn</p>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Dữ liệu bạn tải lên sẽ được tự động xử lý và thêm vào tập huấn luyện của AI mỗi 24 giờ.
+                    </div>
+                    <form id="contributeForm" class="mt-4">
+                        <div class="mb-4 text-center">
+                            <label class="form-label fw-bold d-block">Chọn ảnh lá cây:</label>
+                            <div class="upload-area" id="drop-area"
+                                style="min-height: 300px; border: 2px dashed #198754; border-radius: 20px; position: relative; background: #f8fff9; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: all 0.3s;">
+                                <input type="file" id="fileElem" accept="image/*" style="display:none">
+                                <div class="upload-label">
+                                    <i class="fas fa-cloud-upload-alt text-success display-1 mb-3"></i>
+                                    <p class="fw-bold text-dark mb-1">Nhấn để chọn ảnh hoặc kéo thả vào đây</p>
+                                    <small class="text-muted">Hỗ trợ JPG, PNG, JPEG (tối đa 10MB)</small>
+                                </div>
+                                <div id="choice-modal" class="choice-modal hidden"
+                                    style="background: rgba(25, 135, 84, 0.98); padding: 2rem; position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100;">
+                                    <h3 class="text-white mb-4" style="font-size: 1.5rem; font-weight: 700;">Chọn nguồn
+                                        ảnh</h3>
+                                    <div class="choice-buttons mb-4" style="display: flex; gap: 1.5rem;">
+                                        <button type="button" class="btn-choice" id="btn-camera-choice"
+                                            style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 1.5rem; color: white; width: 130px; transition: all 0.2s;">
+                                            <span class="icon d-block mb-2" style="font-size: 2.5rem;">📸</span>
+                                            <span style="font-weight: 600;">Chụp ảnh</span>
+                                        </button>
+                                        <button type="button" class="btn-choice" id="btn-upload-choice"
+                                            style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 1.5rem; color: white; width: 130px; transition: all 0.2s;">
+                                            <span class="icon d-block mb-2" style="font-size: 2.5rem;">🖼️</span>
+                                            <span style="font-weight: 600;">Tải ảnh</span>
+                                        </button>
+                                    </div>
+                                    <button type="button" class="btn-cancel text-white" id="btn-cancel-choice"
+                                        style="background: none; border: 1px solid rgba(255,255,255,0.5); padding: 8px 30px; border-radius: 25px; font-weight: 500; transition: all 0.2s;">Hủy
+                                        bỏ</button>
+                                </div>
+                                <div id="camera-container" class="camera-container hidden"
+                                    style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: black; z-index: 110;">
+                                    <video id="video-preview" autoplay playsinline
+                                        style="width: 100%; height: 100%; object-fit: cover;"></video>
+                                    <canvas id="camera-canvas" class="hidden"></canvas>
+                                    <div class="camera-controls"
+                                        style="position: absolute; bottom: 20px; left: 0; width: 100%; display: flex; justify-content: center; gap: 1rem;">
+                                        <button type="button"
+                                            class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow"
+                                            id="btn-capture">Chụp</button>
+                                        <button type="button"
+                                            class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow"
+                                            id="btn-cancel-camera">Hủy</button>
+                                    </div>
+                                </div>
+                                <div id="preview-container" class="preview-container hidden"
+                                    style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #fff;">
+                                    <img id="preview-image" src="" alt="Preview" class="img-fluid"
+                                        style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                    <button type="button" class="btn-remove" id="btn-remove-image"
+                                        style="position: absolute; top: 10px; right: 10px; background: rgba(220, 53, 69, 0.9); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; z-index: 120;">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tên Cây:</label>
+                                <input type="text" class="form-control form-control-lg" id="feedbackPlant"
+                                    list="plantList" placeholder="VD: Cà Chua, Xoài..." required>
+                                <datalist id="plantList">
+                                    <option value="Cà Chua">
+                                    <option value="Cà Phê">
+                                    <option value="Khoai Tây">
+                                    <option value="Ngô">
+                                    <option value="Nho">
+                                    <option value="Táo">
+                                    <option value="Ớt Chuông">
+                                    <option value="Cam">
+                                </datalist>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tên Bệnh:</label>
+                                <input type="text" class="form-control form-control-lg" id="feedbackDisease"
+                                    list="diseaseList" placeholder="VD: Đốm vòng, Sâu vẽ bùa..." required>
+                                <datalist id="diseaseList">
+                                    <option value="Khỏe mạnh">
+                                    <option value="Nhện Đỏ">
+                                    <option value="Gỉ Sắt">
+                                    <option value="Mốc Sương">
+                                    <option value="Đốm Vòng">
+                                    <option value="Sâu Vẽ Bùa">
+                                    <option value="Phấn Trắng">
+                                    <option value="Thối Đen">
+                                    <option value="Vảy Táo">
+                                </datalist>
+                                <div class="form-text">Nếu cây khỏe, nhập "Khỏe mạnh".</div>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm" disabled>
+                                <i class="fas fa-paper-plane me-2"></i> Gửi Đóng Góp
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .btn-choice:hover {
+        background: rgba(255, 255, 255, 0.25) !important;
+        transform: translateY(-5px);
+    }
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-color: white !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,34 @@
+# Flutter/Dart related
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Android related
+android/**/generated/
+android/app/src/main/res/drawable-*/
+android/local.properties
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+android/app/*.p12
+android/app/*.google-services.json
+
+# iOS related
+ios/Pods/
+ios/Runner/GeneratedConfig.xcconfig
+ios/Runner/Flutter.framework
+ios/Runner/Flutter.podspec
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/ServiceDefinitions.json
+ios/Runner/GoogleService-Info.plist
+
+# Web related
+node_modules/
+dist/
+.dart_tool/
+build/

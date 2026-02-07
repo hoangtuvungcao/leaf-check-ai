@@ -1,0 +1,34 @@
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Python & Backend
+__pycache__/
+*.py[cod]
+*$py.class
+backend/venv/
+backend/.env
+backend/leaf_check.db
+backend/app/static/uploads/*
+!backend/app/static/uploads/.gitkeep
+
+# Flutter & Frontend
+frontend/.dart_tool/
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+frontend/android/app/src/main/res/drawable-*/
+frontend/ios/Pods/
+frontend/ios/Flutter/Generated.xcconfig
+frontend/ios/Flutter/flutter_export_environment.sh
+
+# AI Models & Large Files
+*.pt
+*.pth
+*.weights
+!backend/yolo26n.pt
+!backend/yolov8m-cls.pt

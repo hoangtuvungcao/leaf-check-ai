@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success"><i class="fas fa-history"></i> Lịch Sử Khám Bệnh</h2>
+        <a href="/" class="btn btn-outline-primary"><i class="fas fa-plus"></i> Trang chủ</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th scope="col" class="py-3 px-4">Ngày Khám</th>
+                            <th scope="col" class="py-3">Hình Ảnh</th>
+                            <th scope="col" class="py-3">Chẩn Đoán</th>
+                            <th scope="col" class="py-3">Độ Tin Cậy</th>
+                            <th scope="col" class="py-3">Tốc Độ</th>
+                            <th scope="col" class="py-3 text-center">Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td class="px-4 align-middle">
+                                <strong>{{ report.created_at.strftime('%d/%m/%Y') }}</strong><br>
+                                <small class="text-muted">{{ report.created_at.strftime('%H:%M') }}</small>
+                            </td>
+                            <td class="align-middle">
+                                <img src="{{ report.image_path }}" alt="Leaf" class="rounded"
+                                    style="width: 60px; height: 60px; object-fit: cover;">
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge bg-warning text-dark">{{ report.disease_name }}</span>
+                            </td>
+                            <td class="align-middle">
+                                {% set conf = report.confidence if report.confidence is not none else 0 %}
+                                {% set percent = conf * 100 %}
+                                <div class="progress" style="height: 6px; width: 100px;">
+                                    {% set bar_style = 'width: ' ~ "%.1f"|format(percent) ~ '%;' %}
+                                    {% set style_attr = 'style="' ~ bar_style ~ '"' %}
+                                    <div class="progress-bar bg-success" role="progressbar" {{ style_attr|safe }}
+                                        aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <small class="text-success fw-bold">{{ "%.1f"|format(percent) }}%</small>
+                            </td>
+                            <td class="align-middle">
+                                {% if report.yolo_time %}
+                                <small class="badge bg-light text-info border">{{ "%.3f"|format(report.yolo_time)
+                                    }}s</small>
+                                {% else %}
+                                <small class="text-muted">--</small>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle text-center">
+                                <a href="/api/report/{{ report.id }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-file-medical"></i> Xem
+                                </a>
+                                <form action="/api/report/delete/{{ report.id }}" method="POST"
+                                    onsubmit="return confirm('Bạn có chắc chắn muốn xóa?');" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted"> Chưa có lịch sử khám bệnh nào. </div>
+                                <a href="/" class="btn btn-success mt-3">Khám ngay</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

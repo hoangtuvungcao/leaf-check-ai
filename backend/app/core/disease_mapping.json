@@ -1,0 +1,247 @@
+{
+    "khong_xac_dinh": {
+        "name": "Chưa xác định rõ",
+        "description": "Mô tả:\nHệ thống chưa tìm thấy dữ liệu tương ứng cho trường hợp này trong kho dữ liệu chuẩn.",
+        "treatment": "Khuyên dùng:\n1. Hãy thử chụp ảnh ở góc độ khác rõ nét hơn.\n2. Đảm bảo lá cây nằm giữa khung hình.\n3. Tham khảo chuyên gia nông nghiệp hoặc gửi phản hồi để chúng tôi cập nhật dữ liệu."
+    },
+    "tao__vay_tao": {
+        "name": "Táo: Bệnh Vảy Táo (Apple Scab)",
+        "description": "Mô tả:\nBệnh vảy táo do nấm Venturia inaequalis gây ra, là một trong những bệnh nghiêm trọng nhất. Ban đầu xuất hiện các đốm màu ô liu mờ trên lá, sau chuyển sang màu nâu đen, sần sùi như nhung. Trên quả, vết bệnh đóng vảy, nứt nẻ, làm quả bị biến dạng. Bệnh phát triển mạnh trong điều kiện thời tiết mát và ẩm ướt.",
+        "treatment": "Điều trị:\n* Thuốc: Dithianon, Mancozeb, Captan, Difenoconazole hoặc các dòng thuốc gốc đồng.\n* Liều lượng: Pha theo hướng dẫn trên bao bì, thường từ 20-30g/bình 25 lít.\n* Cách xử lý: Phun phòng ngừa khi búp hoa vừa nứt. Phun định kỳ 10-14 ngày/lần trong mùa mưa. Thu gom và tiêu hủy lá rụng để diệt nguồn nấm."
+    },
+    "tao__thoi_den": {
+        "name": "Táo: Bệnh Thối Đen (Black Rot)",
+        "description": "Mô tả:\nBệnh thối đen do nấm Botryosphaeria obtusa gây ra. Trên lá xuất hiện đốm mắt ếch. Trên quả, bệnh gây ra các vết thối màu nâu, sau đó chuyển sang đen, cứng lại và quả teo tóp (xác ướp) nhưng vẫn treo trên cây. Nấm xâm nhập qua các vết thương hở hoặc vết côn trùng cắn.",
+        "treatment": "Điều trị:\n* Thuốc: Captan, Thiophanate methyl, Carbendazim.\n* Liều lượng: Tuân thủ liều lượng khuyến cáo của nhà sản xuất (ví dụ 15-20ml/bình 16 lít).\n* Cách xử lý: Loại bỏ hoàn toàn quả bệnh và cành khô chết (nguồn bệnh). Cải thiện thông thoáng không khí bằng cách tỉa cành. Phun thuốc bảo vệ sau khi cây rụng hoa."
+    },
+    "tao__gi_sat": {
+        "name": "Táo: Gỉ Sắt (Cedar Apple Rust)",
+        "description": "Mô tả:\nBệnh gỉ sắt do nấm Gymnosporangium juniperi-virginianae gây ra. Biểu hiện là các đốm màu vàng cam rực rỡ trên mặt trên của lá, sau đó xuất hiện các cấu trúc hình ống nhỏ ở mặt dưới lá. Bệnh thường cần cây ký chủ phụ (như cây tùng, bách) để hoàn thành vòng đời.",
+        "treatment": "Điều trị:\n* Thuốc: Myclobutanil, Tebuconazole, Trifloxystrobin, Sterol inhibitors (SI).\n* Liều lượng: Pha khoảng 10-15ml/bình 16-25 lít nước tùy loại thuốc.\n* Cách xử lý: Phun thuốc vào giai đoạn nụ hồng đến khi rụng cánh hoa. Cắt bỏ các khối u nấm trên cây ký chủ phụ xung quanh vườn nếu có."
+    },
+    "tao__khoe_manh": {
+        "name": "Táo: Khỏe Mạnh",
+        "description": "Mô tả:\nCây táo phát triển tốt, lá xanh bóng, không có vết đốm, héo úa hay dấu hiệu bị côn trùng cắn phá. Quả phát triển cân đối, vỏ mịn màng. Hệ thống rễ và thân cành vững chắc.",
+        "treatment": "Chăm sóc:\n* Dinh dưỡng: Bón phân cân đối NPK, bổ sung vi lượng (Bo, Canxi) để quả chắc khỏe.\n* Tưới tiêu: Duy trì độ ẩm đất ổn định, tránh ngập úng.\n* Phòng ngừa: Thăm vườn thường xuyên, cắt tỉa cành tăm để tạo độ thông thoáng, hạn chế nấm bệnh phát sinh."
+    },
+    "viet_quat__khoe_manh": {
+        "name": "Việt Quất: Khỏe Mạnh",
+        "description": "Mô tả:\nCây việt quất sinh trưởng mạnh, lá xanh đậm, không bị vàng lá gân xanh (dấu hiệu thiếu sắt/pH cao). Chồi non phát triển tốt, không có dấu hiệu nấm mốc hay sâu hại.",
+        "treatment": "Chăm sóc:\n* Đất trồng: Quan trọng nhất là duy trì độ pH đất thấp (4.5 - 5.5). Sử dụng lưu huỳnh hoặc than bùn để điều chỉnh pH.\n* Tưới nước: Tưới đều đặn, ưu tiên nước không chứa nhiều vôi (Canxi).\n* Phân bón: Sử dụng phân bón dành riêng cho cây ưa axit (như Ammonium sulfate)."
+    },
+    "anh_dao__phan_trang": {
+        "name": "Anh Đào: Phấn Trắng",
+        "description": "Mô tả:\nBệnh phấn trắng do nấm Podosphaera clandestina gây ra. Dấu hiệu đặc trưng là lớp bột màu trắng xám bao phủ lên lá non, ngọn và quả non. Lá bị bệnh thường xoăn lại, khô và rụng sớm. Bệnh làm giảm quang hợp và chất lượng quả.",
+        "treatment": "Điều trị:\n* Thuốc: Sulfur (Lưu huỳnh), Myclobutanil, Propiconazole, hoặc các chế phẩm sinh học chứa Bacillus subtilis.\n* Liều lượng: Sử dụng theo hướng dẫn, ví dụ thuốc gốc lưu huỳnh 40-50g/bình 25 lít.\n* Cách xử lý: Phun khi bệnh chớm xuất hiện. Tỉa cành giúp ánh sáng xuyên qua tán cây, giảm độ ẩm cục bộ."
+    },
+    "anh_dao__khoe_manh": {
+        "name": "Anh Đào: Khỏe Mạnh",
+        "description": "Mô tả:\nCây anh đào khỏe mạnh có tán lá xanh tươi, vỏ cây trơn láng (tùy giống), không chảy nhựa (gummosis). Hoa nở rộ và đậu quả tốt.",
+        "treatment": "Chăm sóc:\n* Cắt tỉa: Thực hiện cắt tỉa vào mùa hè hoặc cuối mùa đông để tạo tán.\n* Bảo vệ: Quét vôi gốc để chống sâu đục thân.\n* Dinh dưỡng: Bón phân hữu cơ hoai mục và phân khoáng định kỳ sau vụ thu hoạch."
+    },
+    "ca_phe__sau_ve_bua": {
+        "name": "Cà Phê: Sâu Vẽ Bùa",
+        "description": "Mô tả:\nSâu non của loài bướm đêm đục vào biểu bì lá, tạo thành các đường ngoằn ngoèo màu trắng bạc như 'bùa vẽ'. Lớp biểu bì bị phồng lên, lá bị biến dạng, khô và rụng sớm, ảnh hưởng nghiêm trọng đến khả năng quang hợp của cây.",
+        "treatment": "Điều trị:\n* Thuốc: Abamectin, Imidacloprid, Cyromazine hoặc Chlorpyrifos (hạn chế dùng nếu cây đang ra hoa).\n* Liều lượng: 15-20ml/bình 20 lít nước.\n* Cách xử lý: Phun khi sâu non mới nở hoặc khi thấy mật độ vết vẽ tăng cao. Bảo vệ thiên địch như ong ký sinh. Thu gom lá rụng để đốt."
+    },
+    "ca_phe__gi_sat": {
+        "name": "Cà Phê: Gỉ Sắt",
+        "description": "Mô tả:\nBệnh do nấm Hemileia vastatrix. Mặt dưới lá xuất hiện các đốm nhỏ màu vàng nhạt, sau lớn dần có lớp bột phấn màu vàng cam. Bệnh nặng làm rụng lá hàng loạt, cây còi cọc, năng suất giảm sút nghiêm trọng (hiện tượng 'cây trơ cành').",
+        "treatment": "Điều trị:\n* Thuốc: Copper oxychloride, Hexaconazole, Azoxystrobin, Propiconazole.\n* Liều lượng: 30-50g (hoặc ml)/bình 25 lít.\n* Cách xử lý: Phun phòng vào đầu mùa mưa. Nếu bệnh nặng, phun nhắc lại sau 15 ngày. Trồng giống kháng bệnh và cắt tỉa cây che bóng hợp lý."
+    },
+    "ca_phe__phoma": {
+        "name": "Cà Phê: Bệnh Phoma (Đen Cành)",
+        "description": "Mô tả:\nDo nấm Phoma costaricensis gây ra. Vết bệnh là các đốm đen trên lá non, chồi non và quả non. Các vết bệnh lõm xuống, làm lá nhăn nheo, chồi non bị đen và chết khô từ ngọn xuống. Thường xuất hiện sau các đợt gió lạnh và mưa.",
+        "treatment": "Điều trị:\n* Thuốc: Thiophanate methyl, Carbendazim, Chlorothalonil.\n* Liều lượng: Theo khuyến cáo, khoảng 20-30ml/bình 25 lít.\n* Cách xử lý: Cắt bỏ các cành bị bệnh sâu khoảng 10-15cm dưới vết bệnh và tiêu hủy. Phun thuốc ngay sau khi cắt tỉa hoặc sau các đợt gió mạnh/mưa đá."
+    },
+    "ca_phe__dom_mat_cua": {
+        "name": "Cà Phê: Đốm Mắt Cua",
+        "description": "Mô tả:\nDo nấm Cercospora coffeicola. Trên lá xuất hiện các đốm tròn màu nâu, tâm xám trắng, viền nâu đỏ giống mắt cua. Trên quả, vết bệnh lõm xuống, làm vỏ quả đen và dính chặt vào hạt (khó chế biến). Bệnh thường gặp ở vườn ươm hoặc cây thiếu dinh dưỡng.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Copper hydroxide, Difenoconazole.\n* Liều lượng: 30-40g/bình 25 lít.\n* Cách xử lý: Quan trọng nhất là bón phân cân đối, không để cây thiếu dinh dưỡng. Che bóng hợp lý cho vườn ươm."
+    },
+    "ca_phe__khoe_manh": {
+        "name": "Cà Phê: Khỏe Mạnh",
+        "description": "Mô tả:\nCây cà phê có bộ tán cân đối, lá xanh đậm, dày và bóng. Cành dự trữ phát triển tốt. Không có dấu hiệu rụng lá bất thường hay khô cành.",
+        "treatment": "Chăm sóc:\n* Dinh dưỡng: Bón phân NPK theo quy trình 4 đợt/năm (mùa khô và 3 đợt mùa mưa). Bổ sung phân chuồng.\n* Tạo hình: Cắt tỉa cành tăm, chồi vượt để tập trung dinh dưỡng nuôi quả."
+    },
+    "ngo__dom_la_xam": {
+        "name": "Ngô: Đốm Lá Xám (Gray Leaf Spot)",
+        "description": "Mô tả:\nBệnh do nấm Cercospora zeae-maydis. Các vết bệnh hình chữ nhật dài, màu xám hoặc nâu nhạt, chạy song song với gân lá. Khi bệnh nặng, các vết liên kết lại làm toàn bộ lá bị khô cháy, ảnh hưởng lớn đến năng suất hạt.",
+        "treatment": "Điều trị:\n* Thuốc: Azoxystrobin, Propiconazole, Pyraclostrobin, Mancozeb.\n* Liều lượng: Sử dụng theo hướng dẫn (thường 15-25ml/bình 25 lít).\n* Cách xử lý: Luân canh cây trồng (không trồng ngô liên tục). Sử dụng giống kháng bệnh. Cày vùi tàn dư thực vật sau thu hoạch."
+    },
+    "ngo__gi_sat": {
+        "name": "Ngô: Gỉ Sắt",
+        "description": "Mô tả:\nDo nấm Puccinia sorghi. Xuất hiện các mụn nhỏ màu nâu đỏ hoặc vàng cam rải rác trên cả hai mặt lá. Về sau các mụn này vỡ ra tung bào tử như bột gỉ sắt. Bệnh làm lá khô sớm, hạt bị lửng.",
+        "treatment": "Điều trị:\n* Thuốc: Tebuconazole, Propiconazole, Mancozeb.\n* Liều lượng: 20-30g/bình 25 lít.\n* Cách xử lý: Phun thuốc khi bệnh mới chớm xuất hiện. Vệ sinh đồng ruộng sạch sẽ trước khi gieo trồng vụ mới."
+    },
+    "ngo__chay_la_bac": {
+        "name": "Ngô: Cháy Lá Phía Bắc (Northern Corn Leaf Blight)",
+        "description": "Mô tả:\nDo nấm Exserohilum turcicum. Vết bệnh hình thoi lớn, màu xám xanh hoặc nâu nhạt, dài từ 2-15cm. Bệnh thường bắt đầu từ các lá già phía dưới rồi lan lên trên. Gây hại nặng trong điều kiện ẩm ướt và mát mẻ.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Chlorothalonil, Propiconazole + Azoxystrobin.\n* Liều lượng: Tuân thủ hướng dẫn trên nhãn mác.\n* Cách xử lý: Trồng giống kháng bệnh là biện pháp hiệu quả nhất. Luân canh với cây trồng khác họ hòa thảo."
+    },
+    "ngo__khoe_manh": {
+        "name": "Ngô: Khỏe Mạnh",
+        "description": "Mô tả:\nCây ngô mập mạp, lá xanh đều, rễ chân kiềng phát triển mạnh. Bắp ngô to, hạt đều và kín bắp. Không có dấu hiệu sọc lá hay lùn cây.",
+        "treatment": "Chăm sóc:\n* Phân bón: Bón lót đầy đủ và bón thúc 2-3 lần (đặc biệt giai đoạn xoáy nõn trổ cờ).\n* Nước: Đảm bảo đủ nước vào giai đoạn trổ cờ và phun râu."
+    },
+    "nho__thoi_den": {
+        "name": "Nho: Thối Đen (Black Rot)",
+        "description": "Mô tả:\nBệnh do nấm Guignardia bidwellii. Trên lá có vết nâu đỏ viền đen. Trên quả, ban đầu là đốm trắng nhạt, sau lan rộng làm quả thối, teo tóp lại thành màu đen, cứng như xác ướp và bám chặt trên chùm.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Myclobutanil, Captan, Ziram.\n* Liều lượng: 20-30g/bình 20 lít.\n* Cách xử lý: Vệ sinh vườn cực kỳ quan trọng (loại bỏ quả xác ướp). Phun phòng từ khi nụ hoa xuất hiện đến khi quả bắt đầu đổi màu."
+    },
+    "nho__esca": {
+        "name": "Nho: Bệnh Esca (Sởi Đen/Nấm Gỗ)",
+        "description": "Mô tả:\nBệnh phức hợp do nhiều loại nấm gây ra trong mạch gỗ. Biểu hiện trên lá là các vệt vàng hoặc đỏ xen kẽ phần xanh (như da hổ). Trên quả xuất hiện các đốm đen nhỏ (sởi đen). Gỗ bên trong thân bị mục và biến màu.",
+        "treatment": "Điều trị:\n* Thuốc: Không có thuốc đặc trị hiệu quả cao khi cây đã nhiễm nặng. Dùng Fosetyl-Aluminium để hỗ trợ.\n* Liều lượng: Theo hướng dẫn sản phẩm.\n* Cách xử lý: Phòng bệnh là chính. Sử dụng kéo cắt tỉa sạch khuẩn. Bôi keo liền sẹo hoặc thuốc gốc đồng ngay sau khi cắt cành lớn. Nhổ bỏ cây chết."
+    },
+    "nho__chay_la": {
+        "name": "Nho: Cháy Lá (Leaf Blight/Isariopsis)",
+        "description": "Mô tả:\nDo nấm Pseudocercospora vitis. Vết bệnh là các đốm góc cạnh màu nâu đen trên lá, viền vàng. Mặt dưới lá có lớp nấm mốc màu xám đen. Bệnh nặng làm lá khô cháy và rụng sớm, ảnh hưởng đến độ ngọt của quả.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Copper hydroxide, Difenoconazole, Tebuconazole.\n* Liều lượng: 20-30g/bình 25 lít.\n* Cách xử lý: Phun thuốc khi bệnh mới xuất hiện. Tỉa lá già, lá bệnh để giàn nho thông thoáng."
+    },
+    "nho__khoe_manh": {
+        "name": "Nho: Khỏe Mạnh",
+        "description": "Mô tả:\nGiàn nho xanh tốt, lá quang hợp mạnh. Chùm quả phát triển đều, kích thước chuẩn giống, không bị nứt hay thối. Cành gỗ hóa nâu đều đặn.",
+        "treatment": "Chăm sóc:\n* Tỉa cành: Kỹ thuật tỉa cành quyết định năng suất (tỉa cành cấp 1, cấp 2).\n* Dinh dưỡng: Bón Kali và Canxi giai đoạn nuôi quả để tăng độ ngọt và cứng vỏ."
+    },
+    "cam__vang_la_gan_xanh": {
+        "name": "Cam: Vàng Lá Gân Xanh (Greening)",
+        "description": "Mô tả:\nDo vi khuẩn Liberibacter asiaticus gây ra, lây truyền qua rầy chổng cánh. Lá lốm đốm vàng nhưng gân vẫn xanh. Quả nhỏ, méo mó, tâm lệch, vị chua và rụng sớm. Đây là bệnh nguy hiểm không có thuốc chữa khỏi hoàn toàn.",
+        "treatment": "Điều trị:\n* Thuốc: Không có thuốc đặc trị vi khuẩn. Kiểm soát trung gian truyền bệnh bằng Imidacloprid, Thiamethoxam.\n* Liều lượng: Phun trừ rầy chổng cánh định kỳ.\n* Cách xử lý: Chặt bỏ và tiêu hủy cây bệnh để tránh lây lan. Sử dụng cây giống sạch bệnh (cây ghép). Bón phân cân đối để tăng sức đề kháng."
+    },
+    "dao__dom_vi_khuan": {
+        "name": "Đào: Đốm Vi Khuẩn",
+        "description": "Mô tả:\nDo vi khuẩn Xanthomonas campestris pv. pruni. Trên lá xuất hiện các đốm nhỏ sũng nước, sau khô và rụng tạo thành lỗ thủng (bệnh thủng lá). Trên quả có các vết nứt, đốm đen sần sùi, làm giảm giá trị thương phẩm.",
+        "treatment": "Điều trị:\n* Thuốc: Oxytetracycline, Copper hydroxide, Kasugamycin.\n* Liều lượng: 20g/bình 20 lít (lưu ý thuốc gốc đồng có thể gây cháy lá đào nếu dùng liều cao).\n* Cách xử lý: Phun phòng vào mùa thu (khi rụng lá) và đầu xuân (khi nụ sưng). Cắt tỉa cành bệnh."
+    },
+    "dao__khoe_manh": {
+        "name": "Đào: Khỏe Mạnh",
+        "description": "Mô tả:\nCây đào phát triển cân đối, lá thon dài xanh mướt. Không bị chảy gôm ở thân. Quả đào lông mịn, màu sắc đẹp, không bị sâu đục.",
+        "treatment": "Chăm sóc:\n* Tưới nước: Đủ ẩm nhưng thoát nước tốt.\n* Bón phân: Bón phân hữu cơ và NPK sau thu hoạch để phục hồi cây."
+    },
+    "ot_chuong__dom_vi_khuan": {
+        "name": "Ớt Chuông: Đốm Vi Khuẩn",
+        "description": "Mô tả:\nDo vi khuẩn Xanthomonas campestris. Xuất hiện các đốm nhỏ sũng nước ở mặt dưới lá, sau chuyển màu nâu đen. Trên quả có các đốm ghẻ lồi hoặc lõm, có quầng xanh bao quanh. Bệnh lây lan nhanh qua nước tưới và mưa.",
+        "treatment": "Điều trị:\n* Thuốc: Copper hydroxide, Streptomycin sulfate, Kasugamycin.\n* Liều lượng: 20-30g/bình 25 lít.\n* Cách xử lý: Tránh tưới phun mưa lên lá. Luân canh cây trồng. Xử lý hạt giống bằng nước ấm 50 độ C trước khi gieo."
+    },
+    "ot_chuong__khoe_manh": {
+        "name": "Ớt Chuông: Khỏe Mạnh",
+        "description": "Mô tả:\nCây ớt đứng thẳng, tán lá xanh, dày. Quả to, bóng, thành quả dày, màu sắc đặc trưng (xanh, đỏ, vàng) rực rỡ. Không bị rụng hoa hay thối đuôi quả.",
+        "treatment": "Chăm sóc:\n* Dinh dưỡng: Bổ sung Canxi để chống thối đuôi quả.\n* Hỗ trợ: Cắm cọc đỡ cây để tránh gãy đổ do quả nặng."
+    },
+    "khoai_tay__dom_vong": {
+        "name": "Khoai Tây: Đốm Vòng (Early Blight)",
+        "description": "Mô tả:\nDo nấm Alternaria solani. Vết bệnh trên lá hình tròn hoặc bầu dục, màu nâu đen, có các vòng đồng tâm rõ rệt. Bệnh thường xuất hiện trên lá già trước, làm lá vàng và rụng, ảnh hưởng đến sự phát triển của củ.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Chlorothalonil, Difenoconazole, Azoxystrobin.\n* Liều lượng: 30-40g/bình 25 lít.\n* Cách xử lý: Phun khi cây bắt đầu khép tán hoặc khi bệnh chớm xuất hiện. Bón phân cân đối, tránh thừa đạm."
+    },
+    "khoai_tay__moc_suong": {
+        "name": "Khoai Tây: Mốc Sương (Late Blight)",
+        "description": "Mô tả:\nDo nấm Oomycete Phytophthora infestans (nguyên nhân nạn đói khoai tây Ireland). Vết bệnh sũng nước ở mép lá, sau lan rộng thối nhũn, mặt dưới có lớp mốc trắng. Bệnh lây lan cực nhanh trong thời tiết sương mù, ẩm ướt, gây thối củ từ ngoài đồng.",
+        "treatment": "Điều trị:\n* Thuốc: Metalaxyl, Cymoxanil, Dimethomorph, Mancozeb.\n* Liều lượng: 25-35g/bình 25 lít.\n* Cách xử lý: Phun phòng trước các đợt sương mù/mưa phùn. Vun gốc cao để nấm không xâm nhập xuống củ. Tiêu hủy toàn bộ tàn dư cây bệnh."
+    },
+    "khoai_tay__khoe_manh": {
+        "name": "Khoai Tây: Khỏe Mạnh",
+        "description": "Mô tả:\nCây khoai tây có thân mập, lá xanh tốt phủ kín luống. Không có hiện tượng héo rũ hay đốm lá. Củ phát triển đều, vỏ nhẵn.",
+        "treatment": "Chăm sóc:\n* Vun xới: Vun gốc 2-3 lần để tạo không gian cho củ phát triển và che củ khỏi ánh sáng (tránh xanh vỏ).\n* Tưới nước: Giữ ẩm đều, nhưng cắt nước trước thu hoạch 2 tuần."
+    },
+    "mam_xoi__khoe_manh": {
+        "name": "Mâm Xôi: Khỏe Mạnh",
+        "description": "Mô tả:\nCây mâm xôi phát triển bụi rậm rạp, cành vươn dài khỏe mạnh. Lá màu xanh nhạt hoặc đậm tùy giống, mặt dưới bạc. Quả mọng nước, không bị nấm mốc botrytis.",
+        "treatment": "Chăm sóc:\n* Cắt tỉa: Cắt bỏ cành đã ra quả (đối với giống ra quả 1 lần) hoặc tỉa bớt cành tăm.\n* Dinh dưỡng: Bón phân hữu cơ và mùn cưa để giữ ẩm và axit hóa nhẹ đất."
+    },
+    "dau_nan__khoe_manh": {
+        "name": "Đậu Nành: Khỏe Mạnh",
+        "description": "Mô tả:\nCây đậu nành cao vừa phải, lá chét ba xanh tốt. Thân cứng cáp, nhiều lông tơ. Cây ra nhiều hoa và đậu nhiều quả, hạt mẩy.",
+        "treatment": "Chăm sóc:\n* Vi sinh: Trộn hạt với vi khuẩn cố định đạm Rhizobium trước khi gieo.\n* Phòng trừ sâu: Chú ý sâu cuốn lá và bọ xít hút nhựa quả."
+    },
+    "bi__phan_trang": {
+        "name": "Bí: Phấn Trắng",
+        "description": "Mô tả:\nDo nấm Erysiphe cichoracearum. Xuất hiện các đốm mốc màu trắng như bột mì trên cả hai mặt lá, cuống và thân. Lá bị bệnh vàng, khô giòn và chết. Cây quang hợp kém, quả nhỏ và nhạt.",
+        "treatment": "Điều trị:\n* Thuốc: Sulfur (Lưu huỳnh), Chlorothalonil, Myclobutanil, Karathane.\n* Liều lượng: 20-30g/bình 20 lít.\n* Cách xử lý: Phun ướt đều 2 mặt lá. Trồng mật độ vừa phải. Có thể dùng sữa tươi pha loãng hoặc dầu Neem để phòng trị ở quy mô nhỏ."
+    },
+    "dau_tay__chay_la": {
+        "name": "Dâu Tây: Cháy Lá (Leaf Scorch)",
+        "description": "Mô tả:\nDo nấm Diplocarpon earliana. Vết bệnh là các đốm màu tím đậm không đều, sau đó tâm chuyển màu nâu và khô đi, nhìn như bị cháy. Các đốm có thể liên kết làm lá chết khô, ảnh hưởng đến sức sống của cây.",
+        "treatment": "Điều trị:\n* Thuốc: Captan, Iprodione, Thiophanate methyl, Pyraclostrobin.\n* Liều lượng: 15-20ml/bình 16 lít.\n* Cách xử lý: Ngắt bỏ lá già, lá bệnh thường xuyên. Tránh tưới nước lên lá vào buổi chiều tối. Luân canh đất hoặc thay giá thể."
+    },
+    "dau_tay__khoe_manh": {
+        "name": "Dâu Tây: Khỏe Mạnh",
+        "description": "Mô tả:\nKhóm dâu tây xanh tốt, lá mọc thẳng. Ngó dâu (runner) phát triển mạnh. Quả đỏ mọng, bóng, không bị dị dạng hay vết thối.",
+        "treatment": "Chăm sóc:\n* Giá thể: Tơi xốp, thoát nước tốt.\n* Dinh dưỡng: Bón phân NPK tỉ lệ Kali cao khi cây ra hoa đậu quả. Tránh bón đạm quá nhiều gây tốt lá ít quả."
+    },
+    "ca_chua__dom_vi_khuan": {
+        "name": "Cà Chua: Đốm Vi Khuẩn",
+        "description": "Mô tả:\nDo vi khuẩn Xanthomonas campestris pv. vesicatoria. Xuất hiện các đốm nhỏ sũng nước màu nâu đen trên lá, thân và quả. Trên quả xanh, đốm bệnh có quầng nhầy bao quanh, bề mặt sần sùi. Bệnh gây rụng hoa và làm hỏng quả.",
+        "treatment": "Điều trị:\n* Thuốc: Kasugamycin, Copper hydroxide (Đồng), Streptomycin, Bismerthiazol.\n* Liều lượng: 20-25g/bình 25 lít nước. Tuân thủ thời gian cách ly.\n* Cách xử lý: Hạn chế tưới phun mưa mạnh làm bắn vi khuẩn. Xử lý hạt giống bằng nước nóng 50 độ C trong 25 phút. Tiêu hủy cây bệnh."
+    },
+    "ca_chua__dom_vong": {
+        "name": "Cà Chua: Đốm Vòng (Early Blight)",
+        "description": "Mô tả:\nDo nấm Alternaria solani. Vết bệnh đặc trưng là các hình tròn đồng tâm màu nâu đen trên lá già, thân và cuống quả. Lá bị vàng xung quanh vết bệnh và rụng dần từ dưới lên trên. Quả bị nứt và thối ở phần cuống.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Difenoconazole, Chlorothalonil, Zineb.\n* Liều lượng: 30-40g/bình 25 lít.\n* Cách xử lý: Cắm cọc, tỉa cành để cây không chạm đất. Phun phòng khi thời tiết ấm và ẩm."
+    },
+    "ca_chua__moc_suong": {
+        "name": "Cà Chua: Mốc Sương (Late Blight)",
+        "description": "Mô tả:\nDo nấm Phytophthora infestans. Bệnh rất nguy hiểm, gây cháy lá, thối thân và thối quả hàng loạt. Vết bệnh màu xanh xám sũng nước, sau chuyển nâu đen, có lớp nấm trắng bao phủ khi ẩm ướt. Quả bị thối cứng, màu nâu xám.",
+        "treatment": "Điều trị:\n* Thuốc: Metalaxyl, Cymoxanil, Fosetyl-Aluminium, Mancozeb.\n* Liều lượng: 30-40g/bình 25 lít.\n* Cách xử lý: Thăm đồng thường xuyên vào những ngày sương mù, mưa phùn. Phun thuốc ngay khi thấy dấu hiệu đầu tiên. Tiêu hủy tàn dư sau vụ."
+    },
+    "ca_chua__moc_la": {
+        "name": "Cà Chua: Mốc Lá (Leaf Mold)",
+        "description": "Mô tả:\nDo nấm Passalora fulva. Xuất hiện các đốm màu vàng nhạt ở mặt trên lá, tương ứng ở mặt dưới là lớp nấm mốc màu xám nhung hoặc nâu tím. Bệnh thường xảy ra trong nhà kính hoặc nơi có độ ẩm cao, thiếu lưu thông khí.",
+        "treatment": "Điều trị:\n* Thuốc: Thiophanate methyl, Chlorothalonil, Difenoconazole.\n* Liều lượng: 20-30ml/bình 25 lít.\n* Cách xử lý: Tăng cường thông gió cho nhà kính/vườn trồng. Tỉa bớt lá già dưới gốc. Giảm độ ẩm không khí."
+    },
+    "ca_chua__dom_septoria": {
+        "name": "Cà Chua: Đốm Septoria",
+        "description": "Mô tả:\nDo nấm Septoria lycopersici. Vết bệnh là các đốm nhỏ hình tròn, viền nâu đậm, tâm xám trắng, bên trong có các chấm đen nhỏ li ti (quả thể nấm). Bệnh gây rụng lá hàng loạt từ gốc lên ngọn, làm quả bị cháy nắng do mất lá che phủ.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb, Chlorothalonil, Copper hydroxide.\n* Liều lượng: 30-40g/bình 25 lít.\n* Cách xử lý: Vệ sinh cỏ dại họ cà. Không tưới nước lên lá. Phun thuốc định kỳ nếu điều kiện thời tiết thuận lợi cho nấm."
+    },
+    "ca_chua__nhen_do": {
+        "name": "Cà Chua: Nhện Đỏ (Two-spotted Spider Mite)",
+        "description": "Mô tả:\nNhện đỏ (Tetranychus urticae) rất nhỏ, chích hút nhựa ở mặt dưới lá. Lá bị hại xuất hiện các chấm trắng li ti, sau chuyển sang vàng nhạt, khô và rụng. Khi mật độ cao, có thể thấy lớp tơ mỏng bao phủ ngọn cây. Phát triển mạnh khi trời nắng nóng, khô hạn.",
+        "treatment": "Điều trị:\n* Thuốc: Abamectin, Propargite, Pyridaben, Fenpyroximate (Thuốc đặc trị nhện).\n* Liều lượng: 15-20ml/bình 20 lít. Chú ý luân phiên thuốc vì nhện kháng thuốc rất nhanh.\n* Cách xử lý: Tưới phun mưa để rửa trôi nhện (nếu không có bệnh nấm). Bảo vệ thiên địch. Phun ướt đều mặt dưới lá."
+    },
+    "ca_chua__dom_dich": {
+        "name": "Cà Chua: Đốm Đích (Target Spot)",
+        "description": "Mô tả:\nDo nấm Corynespora cassiicola. Vết bệnh trên lá và quả có hình tròn, màu nâu với các vòng đồng tâm mờ (giống bia đỡ đạn). Trên quả chín, vết bệnh lõm xuống và nứt ra, làm thối quả.",
+        "treatment": "Điều trị:\n* Thuốc: Azoxystrobin, Mancozeb, Chlorothalonil, Boscalid.\n* Liều lượng: Theo hướng dẫn trên bao bì (thường 15-20g/bình 16 lít).\n* Cách xử lý: Cải thiện lưu thông không khí. Dọn sạch tàn dư thực vật. Bón phân cân đối."
+    },
+    "ca_chua__xoan_la_virus": {
+        "name": "Cà Chua: Xoăn Lá Virus (Yellow Leaf Curl Virus)",
+        "description": "Mô tả:\nDo virus TYLCV gây ra, lây truyền qua bọ phấn trắng (Bemisia tabaci). Cây bị bệnh còi cọc, lá nhỏ, xoăn tít, biến dạng và ngả vàng (đặc biệt là ngọn). Cây nhiễm bệnh sớm thường không ra quả hoặc quả rất nhỏ, rụng sớm.",
+        "treatment": "Điều trị:\n* Thuốc: Không có thuốc chữa virus. Phun thuốc trừ bọ phấn: Imidacloprid, Thiamethoxam, Dinotefuran.\n* Liều lượng: Phun trừ môi giới truyền bệnh định kỳ.\n* Cách xử lý: Nhổ bỏ và tiêu hủy ngay cây bệnh. Trồng giống kháng virus. Dùng bẫy dính màu vàng để bắt bọ phấn. Nhà lưới chắn côn trùng."
+    },
+    "ca_chua__kham_la_virus": {
+        "name": "Cà Chua: Khảm Lá Virus (Mosaic Virus)",
+        "description": "Mô tả:\nDo virus TMV hoặc ToMV. Lá xuất hiện các mảng màu xanh đậm xen kẽ xanh nhạt (khảm), lá bị nhăn nheo, biến dạng. Quả có thể bị chín không đều, có các vết sọc nội bên trong. Lây lan qua cơ giới (tay người, dụng cụ) và hạt giống.",
+        "treatment": "Điều trị:\n* Thuốc: Không có thuốc đặc trị. Sử dụng Viricide (như Chitosan) để tăng đề kháng.\n* Liều lượng: Theo khuyến cáo.\n* Cách xử lý: Tiệt trùng dụng cụ cắt tỉa. Hạn chế tiếp xúc với cây khi hút thuốc lá (TMV có trong thuốc lá khô). Sử dụng hạt giống sạch bệnh."
+    },
+    "ca_chua__khoe_manh": {
+        "name": "Cà Chua: Khỏe Mạnh",
+        "description": "Mô tả:\nCây cà chua sinh trưởng mạnh, thân mập, lông tơ rõ. Lá xanh đậm, xẻ thùy rõ ràng, không quăn queo. Chùm hoa sai, tỷ lệ đậu quả cao. Quả bóng đẹp, không nứt.",
+        "treatment": "Chăm sóc:\n* Tỉa chồi: Tỉa bỏ toàn bộ chồi nách (đối với giống vô hạn) để tập trung dinh dưỡng.\n* Dinh dưỡng: Bón đủ Kali và Canxi. Tưới nước đều đặn để tránh hiện tượng nứt quả và thối đuôi quả."
+    },
+    "tieu__than_thu": {
+        "name": "Tiêu: Thán Thư",
+        "description": "Mô tả:\nThan thu là bệnh do nấm Colletotrichum gây ra, phổ biến trên nhiều loại cây trồng như cà chua, dưa chuột, ớt. Bệnh gây ra các đốm than màu đen trên lá, thân và quả, dần lan rộng và làm rụng. Nấm phát triển mạnh trong điều kiện ẩm ướt, nhiệt độ cao, thường xuất hiện khi cây bị suy yếu do thiếu dinh dưỡng hoặc các yếu tố bất lợi khác.",
+        "treatment": "Điều trị:\n* Thuốc: Mancozeb 80WP, Propineb 70WP, Azoxystrobin 25% SC.\n* Liều lượng: Sử dụng theo hướng dẫn trên bao bì sản phẩm, thường từ 1-2g/lít nước hoặc 20-40g/ bình 25 lít nước.\n* Cách xử lý: Phun thuốc khi bệnh mới xuất hiện, lặp lại sau 7-10 ngày nếu cần thiết. Cắt bỏ và tiêu hủy các bộ phận cây bị bệnh để ngăn ngừa lây lan."
+    },
+    "ca_chua__dom_den": {
+        "name": "Cà Chua: Đốm Đen",
+        "description": "Mô tả:\nBệnh Đốm Đen trên cà chua do nấm Alternaria solani gây ra. Bệnh xuất hiện các đốm tròn màu đen hoặc nâu sẫm trên lá, thân và quả, thường có quầng vàng bao quanh. Nấm phát triển mạnh trong điều kiện ẩm ướt, nhiệt độ từ 20-30°C và thường lây lan nhanh chóng trong vụ thu hoạch.",
+        "treatment": "Điều trị:\n*   Thuốc Mancozeb: 30-40g/ bình 25 lít, phun 7-10 ngày/lần.\n*   Thuốc Copper Hydroxide: 30-40g/ bình 25 lít, phun 5-7 ngày/lần.\n*   Thuốc Propineb: 30-40g/ bình 25 lít, phun 7-10 ngày/lần.\n*   Vệ sinh đồng ruộng: Loại bỏ lá bệnh, tàn dư cây trồng, tăng cường thông thoáng vườn."
+    },
+    "tieu__ri_sat_tao_la": {
+        "name": "tiêu: rỉ sắt tảo lá",
+        "description": "Mô tả:\nBệnh rỉ sắt tảo lá trên tiêu do nấm *Phakopsora euphorbiarum* gây ra. Bệnh thường xuất hiện vào mùa mưa, gây ra các đốm màu vàng nhạt đến nâu đỏ trên lá, sau đó xuất hiện lớp phấn màu cam đặc trưng như rỉ sắt. Bệnh làm giảm khả năng quang hợp, ảnh hưởng đến năng suất và chất lượng quả tiêu.",
+        "treatment": "Điều trị:\n*   Sử dụng thuốc trừ bệnh có chứa hoạt chất propiconazole, mancozeb, hoặc tebuconazole. Liều lượng: Thực hiện theo hướng dẫn trên bao bì sản phẩm, thường dao động từ 1-2 lít/ha đối với thuốc dạng hòa tan hoặc 20-30g/ha đối với thuốc dạng bột.\n*   Phun thuốc khi bệnh mới xuất hiện, tập trung vào mặt dưới lá. Lặp lại sau 7-10 ngày nếu cần thiết, đặc biệt trong điều kiện thời tiết ẩm ướt.\n*   Kết hợp với việc cắt tỉa, loại bỏ lá bệnh để giảm nguồn lây lan.\n*   Đảm bảo thông thoáng cho vườn tiêu bằng cách tỉa bớt cành, lá để giảm độ ẩm, hạn chế phát triển của bệnh."
+    },
+    "tieu__den_la": {
+        "name": "tiêu: Đen Lá",
+        "description": "Mô tả:\nBệnh Đen Lá trên tiêu do nấm Colletotrichum gloeosporioides gây ra. Bệnh thường xuất hiện vào mùa mưa, gây hại trên lá, quả và cành non. Triệu chứng điển hình là các đốm đen nhỏ trên lá, sau lan rộng thành các vùng lớn, lá rụng gây loang lổ, giảm khả năng quang hợp; trên quả xuất hiện vết thối đen, làm giảm năng suất và chất lượng.",
+        "treatment": "Điều trị:\n*   Thuốc: Sử dụng các loại thuốc gốc đồng như: Copper Oxychloride 80WP, Bordeaux WP, hoặc thuốc đặc trị như: Propineb 70WP, Mancozeb 80WP.\n*   Liều lượng: Thực hiện theo hướng dẫn trên bao bì sản phẩm, thường dao động từ 0.2% - 0.3% đối với thuốc gốc đồng, 0.1% - 0.2% đối với thuốc đặc trị.\n*   Cách xử lý: Pha thuốc theo đúng liều lượng, phun đều lên toàn bộ cây, đặc biệt chú trọng mặt dưới lá và vết bệnh.\n*   Thời gian phun: Phun phòng bệnh định kỳ 7-10 ngày/lần khi thời tiết ẩm ướt, hoặc phun trị bệnh ngay khi phát hiện bệnh với khoảng cách 5-7 ngày/lần."
+    },
+    "ca_chua__nhen_do_two_spotted_spider_mite": {
+        "name": "Cà Chua: Nhện Đỏ (Two-spotted Spider Mite)",
+        "description": "Mô tả:\nNhện đỏ (Two-spotted spider mite) là một trong những sâu bệnh hại phổ biến nhất trên cà chua, gây hại bằng cách hút nhựa cây, làm suy yếu sinh trưởng và giảm năng suất. Triệu chứng điển hình là xuất hiện những đốm vàng nhỏ trên lá, sau đó lá chuyển màu đỏ đồng, khô và rụng sớm. Sâu nhện đỏ phát triển mạnh ở điều kiện khô hạn, nhiệt độ cao và thường gây hại nặng trên cà chua trồng trong nhà kính hoặc các vùng khô hạn.",
+        "treatment": "Điều trị:\n*   **Thuốc Emamectin benzoate:** Liều lượng 15-20ml/ bình 25 lít, phun ướt đều lên cả hai mặt lá, thời gian cách nhau 7-10 ngày.\n*   **Thuốc Abamectin:** Liều lượng 10-15ml/ bình 25 lít, phun khi sâu non hoặc mới nở, tránh phun khi trời nắng gắt.\n*   **Thuốc Spintoramad:** Liều lượng 20-25ml/ bình 25 lít, có tác dụng phòng trừ và trị bệnh, an toàn cho thiên địch.\n*   **Phun nước xà phòng diệt côn trùng:** Pha 20-30ml xà phòng (loại không hóa chất) vào 1 lít nước, phun lên cây bị bệnh, cần phun lặp lại sau 3-5 ngày."
+    }
+}

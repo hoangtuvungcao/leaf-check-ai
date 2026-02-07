@@ -1,0 +1,774 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="d-flex flex-column flex-lg-row admin-main-container"
+    style="min-height: calc(100vh - 76px); margin-top: 80px;">
+    <div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark admin-sidebar"
+        style="background: rgba(33,37,41, 0.95); backdrop-filter: blur(10px);">
+        <a href="/"
+            class="d-flex align-items-center mb-2 mb-md-3 me-md-auto text-white text-decoration-none admin-logo">
+            <span class="fs-5 fw-bold text-success"><i class="fas fa-user-shield"></i> <span
+                    class="d-none d-md-inline">Admin Portal</span></span>
+        </a>
+        <hr class="d-none d-md-block">
+        <ul class="nav nav-pills flex-column mb-auto" id="adminTabs" role="tablist">
+            <li class="nav-item">
+                <a href="#overview" class="nav-link active text-white" data-bs-toggle="pill" role="tab">
+                    <i class="fas fa-home me-md-2"></i> <span class="nav-text">Tổng Quan</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#training" class="nav-link text-white" data-bs-toggle="pill" role="tab">
+                    <i class="fas fa-brain me-md-2"></i> <span class="nav-text">Huấn Luyện</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#settings" class="nav-link text-white" data-bs-toggle="pill" role="tab">
+                    <i class="fas fa-cogs me-md-2"></i> <span class="nav-text">Cài Đặt</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#data" class="nav-link text-white" data-bs-toggle="pill" role="tab">
+                    <i class="fas fa-database me-md-2"></i> <span class="nav-text">Kết Quả Khám</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#community" class="nav-link text-white" data-bs-toggle="pill" role="tab"
+                    onclick="loadCommunityData()">
+                    <i class="fas fa-users-cog me-md-2"></i> <span class="nav-text">Cộng Đồng</span>
+                </a>
+            </li>
+        </ul>
+        <hr class="d-none d-md-block">
+        <div class="dropdown admin-user-dropdown">
+            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="user-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-md-2"
+                    style="width: 32px; height: 32px; font-size: 0.8rem;">
+                    {{ user.full_name[:1]|upper }}
+                </div>
+                <strong class="d-none d-md-inline">{{ user.full_name }}</strong>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+                <li><a class="dropdown-item" href="/">Về Trang Chủ</a></li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li><a class="dropdown-item" href="/logout">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="flex-grow-1 p-4 bg-light admin-content" style="overflow-y: auto;">
+        <div class="tab-content" id="adminTabContent">
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <h2 class="mb-4 text-dark fw-bold">Tổng Quan Hệ Thống</h2>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm overflow-hidden text-white bg-primary bg-gradient"
+                            style="border-radius: 15px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="mb-0 opacity-75">Người Dùng</p>
+                                        <h2 class="fw-bold mb-0">{{ stats.users }}</h2>
+                                    </div>
+                                    <i class="fas fa-users fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm overflow-hidden text-white bg-success bg-gradient"
+                            style="border-radius: 15px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="mb-0 opacity-75">Phiếu Khám</p>
+                                        <h2 class="fw-bold mb-0">{{ stats.reports }}</h2>
+                                    </div>
+                                    <i class="fas fa-file-medical fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm overflow-hidden text-white bg-warning bg-gradient"
+                            style="border-radius: 15px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="mb-0 opacity-75">Datasets</p>
+                                        <h2 class="fw-bold mb-0">{{ stats.datasets }}</h2>
+                                    </div>
+                                    <i class="fas fa-database fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                            <div class="card-header bg-white border-0 py-3 fw-bold text-success">
+                                <i class="fas fa-trophy me-2"></i> Top Đóng Góp Dataset
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush">
+                                    {% for contributor in top_contributors %}
+                                    <li
+                                        class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-light">
+                                        <span>{{ loop.index }}. {{ contributor.full_name }}</span>
+                                        <span class="badge bg-primary rounded-pill">{{ contributor.count }}</span>
+                                    </li>
+                                    {% else %}
+                                    <li class="list-group-item text-muted text-center py-4">Chưa có dữ liệu.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                            <div class="card-header bg-white border-0 py-3 fw-bold text-success">
+                                <i class="fas fa-chart-line me-2"></i> Top Hoạt Động (Reports)
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush">
+                                    {% for reporter in top_reporters %}
+                                    <li
+                                        class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-light">
+                                        <span>{{ loop.index }}. {{ reporter.full_name }}</span>
+                                        <span class="badge bg-success rounded-pill">{{ reporter.count }}</span>
+                                    </li>
+                                    {% else %}
+                                    <li class="list-group-item text-muted text-center py-4">Chưa có dữ liệu.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="training" role="tabpanel">
+                <h2 class="mb-4 text-dark fw-bold">Trung Tâm Huấn Luyện AI</h2>
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
+                            <div
+                                class="card-header bg-dark text-white border-0 py-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-bold"><i class="fas fa-terminal me-2"></i> Trạng Thái & Logs</span>
+                                <span class="badge bg-success" id="trainingStatusBadge">{{ training_state.status|upper
+                                    }}</span>
+                            </div>
+                            <div class="card-body bg-black text-monospace p-0">
+                                <div id="trainingLogs" class="p-3 text-success font-monospace"
+                                    style="height: 400px; overflow-y: auto; background-color: #1e1e1e; font-size: 0.9rem;">
+                                    {% for log in training_state.logs %}
+                                    <div>{{ log }}</div>
+                                    {% endfor %}
+                                    <div class="text-secondary opacity-50">Đang chờ lệnh...</div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-0 p-3">
+                                <div class="progress" style="height: 20px;">
+                                    <div id="trainingProgressBar"
+                                        class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                                        role="progressbar" style="width: 0%;">{{
+                                        training_state.progress }}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                            <div class="card-header bg-white border-0 py-3 fw-bold">
+                                Bảng Điều Khiển
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-3">
+                                    <button id="startTrainingBtn" class="btn btn-primary btn-lg"
+                                        onclick="startTraining()" {% if training_state.status=='training' %}disabled{%
+                                        endif %}>
+                                        <i class="fas fa-play me-2"></i> Bắt Đầu Huấn Luyện
+                                    </button>
+                                    <button id="stopTrainingBtn" class="btn btn-outline-danger btn-lg"
+                                        onclick="stopTraining()" {% if training_state.status !='training' %}disabled{%
+                                        endif %}>
+                                        <i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ
+                                    </button>
+                                </div>
+                                <hr>
+                                <div class="alert alert-info small">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Mô hình sẽ được huấn luyện dựa trên cấu hình trong phần <strong>Cài Đặt</strong>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="settings" role="tabpanel">
+                <h2 class="mb-4 text-dark fw-bold">Cài Đặt Hệ Thống</h2>
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <form id="settingsForm" method="POST" action="/admin/settings/update">
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Ngưỡng Tin Cậy (Confidence Threshold)</label>
+                                    <input type="number" step="0.01" min="0" max="1"
+                                        class="form-control form-control-lg" name="confidence_threshold"
+                                        value="{{ settings.confidence_threshold }}">
+                                    <div class="form-text">Mức độ tin cậy tối thiểu để AI đưa ra quyết định.</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Epochs (Số vòng lặp)</label>
+                                    <input type="number" class="form-control form-control-lg" name="epochs"
+                                        value="{{ settings.epochs }}">
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Batch Size</label>
+                                    <input type="number" class="form-control form-control-lg" name="batch_size"
+                                        value="{{ settings.batch_size }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Chu Kỳ Auto-Train (Giờ)</label>
+                                    <input type="number" class="form-control form-control-lg"
+                                        name="training_interval_hours" value="{{ settings.training_interval_hours }}">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="autoTrainSwitch"
+                                        name="auto_train_enabled" value="true" {% if settings.auto_train_enabled
+                                        %}checked{% endif %}>
+                                    <label class="form-check-label fw-bold ms-2" for="autoTrainSwitch">Kích hoạt Tự Động
+                                        Huấn Luyện</label>
+                                </div>
+                            </div>
+                            <hr class="my-4">
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-success btn-lg px-5">
+                                    <i class="fas fa-save me-2"></i> Lưu Cài Đặt
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="data" role="tabpanel">
+                <h2 class="mb-4 text-dark fw-bold">Quản Lý Phiếu Khám</h2>
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 py-3 text-muted">
+                        Danh sách phiếu khám gần đây
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">ID</th>
+                                    <th>Thời Gian</th>
+                                    <th>Chẩn Đoán</th>
+                                    <th>Người Dùng</th>
+                                    <th class="text-end pe-4">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in recent_reports %}
+                                <tr>
+                                    <td class="ps-4 fw-bold">#{{ report.id }}</td>
+                                    <td>{{ report.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ report.disease_name }}</span>
+                                    </td>
+                                    <td>
+                                        {% if report.owner %}
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+                                                style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                                {{ report.owner.full_name[:1] }}
+                                            </div>
+                                            {{ report.owner.full_name }}
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted fst-italic">Khách vãng lai</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group">
+                                            <a href="/api/report/{{ report.id }}" target="_blank"
+                                                class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip"
+                                                title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i> Xem
+                                            </a>
+                                            <form action="/admin/delete_report/{{ report.id }}" method="POST"
+                                                onsubmit="return confirm('Xóa vĩnh viễn phiếu này?');" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger ms-1"
+                                                    data-bs-toggle="tooltip" title="Xóa">
+                                                    <i class="fas fa-trash"></i> Xóa
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="community" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="text-dark fw-bold mb-0">Dữ Liệu Cộng Đồng Đóng Góp</h2>
+                    <button class="btn btn-outline-success" onclick="loadCommunityData()">
+                        <i class="fas fa-sync-alt me-2"></i> Làm mới
+                    </button>
+                </div>
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div id="communityDataGrid" class="row g-4">
+                            <div class="col-12 text-center py-5 text-muted">
+                                <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                                <p>Đang tải dữ liệu...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    // Logic Huấn luyện
+    let currentLogs = [];
+    let isRequesting = false;
+    let isActionPending = false; // Cờ chặn polling đè trạng thái nút khi đang request
+    // Ghi nhớ Tab (Tab Persistence)
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("Dashboard Script Loaded via Block Scripts");
+        // Khởi tạo Tooltips safely
+        if (typeof bootstrap !== 'undefined') {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+        }
+        // Khởi động polling liên tục (2 giây/lần) ngay khi vào trang
+        setInterval(updateTrainingStatus, 2000);
+        updateTrainingStatus(); // Gọi ngay lần đầu
+        const activeTab = sessionStorage.getItem('adminActiveTab');
+        if (activeTab) {
+            const tabEl = document.querySelector(`a[href="${activeTab}"]`);
+            if (tabEl) {
+                const tab = new bootstrap.Tab(tabEl);
+                tab.show();
+            }
+        }
+        // Lưu tab khi click
+        document.querySelectorAll('#adminTabs a').forEach(tabLink => {
+            tabLink.addEventListener('shown.bs.tab', function (e) {
+                sessionStorage.setItem('adminActiveTab', e.target.getAttribute('href'));
+            });
+        });
+        // Khởi tạo độ rộng thanh tiến trình
+        const progressBar = document.getElementById('trainingProgressBar');
+        if (progressBar) {
+            progressBar.style.width = "{{ training_state.progress|default(0) }}%";
+        }
+        // AJAX cho Settings
+        const settingsForm = document.getElementById('settingsForm');
+        if (settingsForm) {
+            settingsForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const formData = new FormData(settingsForm);
+                fetch('/admin/api/settings/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formDataToJson(formData))
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            alert('Cài đặt đã được lưu thành công!');
+                        } else {
+                            const errorMsg = data.message || (data.detail ? JSON.stringify(data.detail) : 'Lỗi không xác định');
+                            alert('Lỗi: ' + errorMsg);
+                        }
+                    })
+                    .catch(err => alert('Lỗi kết nối: ' + err));
+            });
+        }
+    });
+    // Helper to convert FormData to JSON with proper types
+    const formDataToJson = (formData) => {
+        const obj = {};
+        formData.forEach((value, key) => {
+            // Handle types properly for Pydantic
+            if (key === 'auto_train_enabled') {
+                obj[key] = true;
+            } else if (['epochs', 'batch_size', 'training_interval_hours'].includes(key)) {
+                obj[key] = parseInt(value);
+            } else if (key === 'confidence_threshold') {
+                obj[key] = parseFloat(value);
+            } else {
+                obj[key] = value;
+            }
+        });
+        // Default for checkbox if missing
+        if (!obj.hasOwnProperty('auto_train_enabled')) obj['auto_train_enabled'] = false;
+        return obj;
+    };
+    // Expose Function to Global Window
+    window.startTraining = function () {
+        if (!confirm('Bạn có chắc chắn muốn bắt đầu huấn luyện không?')) return;
+        console.log("Sending Start Command...");
+        isActionPending = true; // Bật cờ chặn polling update button
+        const startBtn = document.getElementById('startTrainingBtn');
+        if (startBtn) {
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Đang khởi động...';
+        }
+        fetch('/admin/train/start', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    alert('Lỗi: ' + data.message);
+                    isActionPending = false; // Nếu lỗi thì nhả cờ để polling reset
+                } else {
+                    // Thành công: giữ cờ isActionPending = true (hoặc false cũng được vì server state sẽ là training)
+                    // Nhưng để an toàn cho lần poll tiếp theo update chính xác:
+                    setTimeout(() => isActionPending = false, 2000);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Lỗi kết nối: ' + err);
+                isActionPending = false;
+            });
+    }
+    window.stopTraining = function () {
+        if (!confirm('Bạn có chắc chắn muốn dừng quá trình huấn luyện hiện tại?')) return;
+        console.log("Sending Stop Command...");
+        isActionPending = true;
+        const stopBtn = document.getElementById('stopTrainingBtn');
+        if (stopBtn) {
+            stopBtn.disabled = true;
+            stopBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Đang dừng...';
+        }
+        fetch('/admin/train/stop', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    alert('Lỗi: ' + data.message);
+                    isActionPending = false;
+                } else {
+                    setTimeout(() => isActionPending = false, 2000);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                isActionPending = false;
+            });
+    }
+    function updateTrainingStatus() {
+        if (isRequesting) return;
+        isRequesting = true;
+        fetch('/admin/train/status?t=' + new Date().getTime())
+            .then(response => {
+                if (response.status === 401) {
+                    console.warn("Session expired. Redirecting to login...");
+                    window.location.href = "/login?msg=session_expired";
+                    return;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (!data) return; // Prevent errors if redirected
+                isRequesting = false;
+                const badge = document.getElementById('trainingStatusBadge');
+                const bar = document.getElementById('trainingProgressBar');
+                const logs = document.getElementById('trainingLogs');
+                // Chỉ update buttons nếu không có action (Start/Stop) đang pending
+                if (!isActionPending) {
+                    const startBtn = document.getElementById('startTrainingBtn');
+                    const stopBtn = document.getElementById('stopTrainingBtn');
+                    if (data.status === 'training') {
+                        if (startBtn) {
+                            startBtn.disabled = true;
+                            startBtn.innerHTML = '<i class="fas fa-play me-2"></i> Đang Huấn Luyện...';
+                        }
+                        if (stopBtn) {
+                            stopBtn.disabled = false;
+                            stopBtn.innerHTML = '<i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ';
+                        }
+                    } else {
+                        if (startBtn) {
+                            startBtn.disabled = false;
+                            startBtn.innerHTML = '<i class="fas fa-play me-2"></i> Bắt Đầu Huấn Luyện';
+                        }
+                        if (stopBtn) {
+                            stopBtn.disabled = true;
+                            stopBtn.innerHTML = '<i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ';
+                        }
+                    }
+                }
+                if (badge) {
+                    // Update Badge logic
+                    if (data.status === 'training') {
+                        badge.innerText = 'TRAINING';
+                        badge.className = 'badge bg-warning text-dark';
+                    } else {
+                        const s = data.status || 'idle';
+                        badge.innerText = s.toUpperCase();
+                        if (s === 'completed') badge.className = 'badge bg-success';
+                        else if (s === 'failed') badge.className = 'badge bg-danger';
+                        else badge.className = 'badge bg-secondary';
+                    }
+                }
+                if (bar) {
+                    bar.style.width = (data.progress || 0) + '%';
+                    bar.innerText = (data.progress || 0) + '%';
+                }
+                if (logs && data.logs) {
+                    const cleanLogs = data.logs.map(stripAnsi);
+                    if (JSON.stringify(cleanLogs) !== JSON.stringify(currentLogs)) {
+                        const isAtBottom = logs.scrollHeight - logs.scrollTop <= logs.clientHeight + 80;
+                        logs.innerHTML = '';
+                        if (cleanLogs.length === 0) {
+                            logs.innerHTML = '<div class="text-secondary opacity-50">Đang chờ lệnh...</div>';
+                        } else {
+                            cleanLogs.forEach(log => {
+                                const div = document.createElement('div');
+                                div.textContent = log;
+                                logs.appendChild(div);
+                            });
+                        }
+                        if (isAtBottom) {
+                            logs.scrollTop = logs.scrollHeight;
+                        }
+                        currentLogs = cleanLogs;
+                    }
+                }
+            })
+            .catch(err => {
+                isRequesting = false;
+                console.error("Poll Error:", err);
+            });
+    }
+    function stripAnsi(str) {
+        if (!str) return "";
+        return str.replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '');
+    }
+    async function loadCommunityData() {
+        const grid = document.getElementById('communityDataGrid');
+        if (!grid) return;
+        try {
+            // Lấy danh sách ảnh và mapping cùng lúc
+            const [respList, respMeta] = await Promise.all([
+                fetch('/api/community/list'),
+                fetch('/api/community/metadata')
+            ]);
+            const list = await respList.json();
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Chưa có dữ liệu đóng góp nào.</div>';
+                return;
+            }
+            // Group by label if needed, but for now just show grid
+            grid.innerHTML = list.map(item => {
+                let displayName = item.label.replace(/__/g, ': ').replace(/_/g, ' ');
+                return `
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="card h-100 border-0 shadow-sm overflow-hidden" style="border-radius: 12px; transition: transform 0.2s;">
+                        <div style="height: 160px; overflow: hidden; background: #eee; position: relative;">
+                            <img src="${item.url}" class="card-img-top w-100 h-100" style="object-fit: cover;" onerror="this.src='https://placehold.co/400x300?text=Loi+anh'">
+                            <div class="position-absolute top-0 end-0 p-2">
+                                <button class="btn btn-danger btn-sm rounded-circle shadow-sm" style="width: 30px; height: 30px; padding: 0;" onclick="deleteCommunityImage('${item.url}')" title="Xóa ảnh">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-3">
+                            <p class="mb-1" style="font-size: 0.75rem; color: #888;">Nhãn: <code>${item.label}</code></p>
+                            <h6 class="card-title fw-bold mb-0 text-truncate" title="${displayName}" style="font-size: 0.85rem;">${displayName}</h6>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        } catch (err) {
+            console.error(err);
+            grid.innerHTML = `<div class="col-12 text-center py-5 text-danger">Lỗi tải dữ liệu: ${err.message}</div>`;
+        }
+    }
+    async function deleteCommunityImage(path) {
+        if (!confirm('Bạn có chắc chắn muốn xóa ảnh này không? Hành động này không thể hoàn tác.')) return;
+        try {
+            const response = await fetch(`/api/community/delete?file_path=${encodeURIComponent(path)}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            if (data.success) {
+                // Tải lại grid
+                loadCommunityData();
+            } else {
+                alert('Lỗi: ' + data.detail);
+            }
+        } catch (err) {
+            alert('Lỗi kết nối: ' + err.message);
+        }
+    }
+</script>
+<style>
+    /* Thanh cuộn tùy chỉnh cho Logs */
+    #trainingLogs::-webkit-scrollbar {
+        width: 8px;
+    }
+    #trainingLogs::-webkit-scrollbar-track {
+        background: #1e1e1e;
+    }
+    #trainingLogs::-webkit-scrollbar-thumb {
+        background: #555;
+        border-radius: 4px;
+    }
+    #trainingLogs::-webkit-scrollbar-thumb:hover {
+        background: #888;
+    }
+    .nav-pills .nav-link.active {
+        background-color: #198754;
+        /* Màu xanh thành công */
+    }
+    .btn-group .btn {
+        border-radius: 4px !important;
+    }
+    /* Responsive Sidebar */
+    .admin-main-container {
+        padding-top: 20px;
+        /* Tăng thêm khoảng đệm để Menu không bị che */
+    }
+    .admin-sidebar {
+        width: 220px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-right: 1px solid var(--glass-border);
+        flex-shrink: 0;
+        padding: 1.25rem 1rem !important;
+    }
+    .admin-logo {
+        margin-bottom: 1.5rem !important;
+    }
+    .admin-logo span {
+        letter-spacing: 0.5px;
+    }
+    .admin-sidebar .nav-link {
+        border-radius: 10px;
+        margin-bottom: 2px;
+        padding: 8px 12px;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.65) !important;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+    }
+    .admin-sidebar .nav-link i {
+        width: 20px;
+        font-size: 0.95rem;
+        margin-right: 10px;
+        text-align: center;
+        opacity: 0.8;
+    }
+    .admin-sidebar .nav-link:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff !important;
+    }
+    .admin-sidebar .nav-link.active {
+        background: var(--primary) !important;
+        color: #fff !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+    .admin-sidebar .nav-link.active i {
+        opacity: 1;
+        color: #fff !important;
+    }
+    @media (max-width: 991.98px) {
+        .admin-sidebar {
+            width: 100% !important;
+            padding: 0.4rem 0.75rem !important;
+            border-right: none;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 70px;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.98) !important;
+            backdrop-filter: blur(15px);
+        }
+        .admin-main-container {
+            flex-direction: column !important;
+        }
+        .admin-sidebar .admin-logo {
+            margin-bottom: 0.25rem !important;
+            justify-content: flex-start;
+        }
+        .admin-sidebar .admin-logo .fs-5 {
+            font-size: 1rem !important;
+        }
+        .admin-sidebar .nav-pills {
+            flex-direction: row !important;
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            gap: 2px;
+            padding: 2px 0;
+            scrollbar-width: none;
+        }
+        .admin-sidebar .nav-pills::-webkit-scrollbar {
+            display: none;
+        }
+        .admin-sidebar .nav-link {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            margin-bottom: 0;
+            flex-direction: row;
+            gap: 8px;
+            border-radius: 8px;
+            min-width: auto;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        .admin-sidebar .nav-link i {
+            margin-right: 0 !important;
+            font-size: 0.9rem;
+        }
+        .admin-sidebar .nav-link.active {
+            color: #ffffff !important;
+            background: var(--primary) !important;
+            font-weight: 700;
+        }
+        .admin-sidebar .nav-link.active i {
+            color: #ffffff !important;
+        }
+        .admin-sidebar .nav-text {
+            display: inline !important;
+            color: inherit !important;
+        }
+        .admin-sidebar .admin-user-dropdown {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+        }
+        .admin-sidebar .user-avatar {
+            width: 28px !important;
+            height: 28px !important;
+        }
+        .admin-content {
+            padding: 1.25rem 0.75rem !important;
+        }
+        .tab-pane h2 {
+            font-size: 1.25rem !important;
+            text-align: left;
+            margin-left: 0.25rem;
+        }
+    }
+</style>
+{% endblock %}

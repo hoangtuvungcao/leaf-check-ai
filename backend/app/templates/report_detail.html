@@ -1,0 +1,343 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+    /* CSS dành riêng cho in */
+    @media print {
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body * {
+            visibility: hidden;
+        }
+
+        #print-section,
+        #print-section * {
+            visibility: visible;
+        }
+
+        #print-section {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            /* Giữ màu sắc khi in */
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            page-break-inside: avoid;
+        }
+
+        .report-paper {
+            background-color: #ffffff;
+            color: #212529 !important;
+            padding: 20px 30px;
+            /* Allow height to be determined by content for multi-page prints */
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .report-content {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .report-paper h2,
+        .report-paper h3,
+        .report-paper h4,
+        .report-paper h5,
+        .report-paper h6 {
+            color: #212529 !important;
+        }
+
+        .report-paper h2 {
+            font-size: 1.5rem;
+        }
+
+        .report-paper h3 {
+            font-size: 1.3rem;
+        }
+
+        .report-paper h4 {
+            font-size: 1.1rem;
+        }
+
+        .report-paper h5 {
+            font-size: 1rem;
+        }
+
+        .treatment-content {
+            font-size: 0.95rem !important;
+            line-height: 1.4 !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        .report-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        .report-footer p {
+            margin-bottom: 0.3rem;
+        }
+
+        .report-footer .small {
+            font-size: 0.8rem;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        /* Giảm khoảng cách giữa các section */
+        .mb-4 {
+            margin-bottom: 0.75rem !important;
+        }
+
+        .mb-3 {
+            margin-bottom: 0.5rem !important;
+        }
+
+        .mt-5 {
+            margin-top: 1rem !important;
+        }
+
+        .pb-4 {
+            padding-bottom: 0.75rem !important;
+        }
+
+        .pt-4 {
+            padding-top: 0.75rem !important;
+        }
+
+        img.img-fluid {
+            max-height: 180px;
+        }
+    }
+
+    .report-paper {
+        background: white;
+        padding: 40px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        max-width: 21cm;
+        /* Khổ A4 */
+        margin: 0 auto;
+        border-radius: 8px;
+        min-height: 29.7cm;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .report-content {
+        flex: 1;
+    }
+
+    /* Căn giữa khối footer ở cuối phiếu */
+    .report-footer {
+        text-align: center !important;
+    }
+
+    .report-footer p,
+    .report-footer div,
+    .report-footer small,
+    .report-footer em {
+        text-align: center !important;
+    }
+
+    @media (max-width: 768px) {
+        .report-paper {
+            padding: 20px;
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        .report-paper h4 {
+            font-size: 1.2rem;
+        }
+
+        .report-paper .text-end {
+            text-align: left !important;
+            margin-top: 1rem;
+        }
+
+        .report-paper .d-flex.justify-content-between {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+        }
+    }
+</style>
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between mb-4 no-print">
+        <a href="/api/reports" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print"></i> In Phiếu / Xuất PDF
+        </button>
+    </div>
+    <div id="print-section" class="report-paper">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-4 mb-4">
+            <div class="d-flex align-items-center">
+                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                    style="width: 50px; height: 50px; font-size: 24px;">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 text-success fw-bold">Leaf-Check AI</h3>
+                    <small class="text-muted">Hệ thống chẩn đoán bệnh cây trồng thông minh</small>
+                </div>
+            </div>
+            <div class="text-end">
+                <h4 class="mb-1" style="color: #212529;">PHIẾU KẾT QUẢ</h4>
+                <div class="text-muted">Mã phiếu: #{{ report.id }}</div>
+                <div class="text-muted">Ngày: {{ report.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+            </div>
+        </div>
+        <div class="row report-content">
+            <div class="col-12 col-md-4 mb-3">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center p-2">
+                        <h6 class="text-muted mb-2" style="font-size: 0.9rem;">Ảnh mẫu bệnh phẩm</h6>
+                        <img src="{{ report.image_path }}" class="img-fluid rounded shadow-sm border" alt="Sample"
+                            style="max-height: 200px; object-fit: contain;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-8">
+                <div class="mb-4">
+                    <h5 class="section-title text-success border-bottom pb-2 mb-3">
+                        <i class="fas fa-microscope"></i> KẾT QUẢ CHẨN ĐOÁN
+                    </h5>
+                    <h2 class="text-danger fw-bold mb-2">{{ report.disease_name }}</h2>
+                    <div class="d-flex align-items-center mt-2">
+                        <span class="me-2 text-muted">Độ tin cậy:</span>
+                        {% set percent = report.confidence * 100 %}
+                        <span class="fw-bold text-{{ 'success' if percent > 80 else 'warning' }}"
+                            style="font-size: 1.2rem;">{{ "%.1f"|format(percent) }}%</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <h5 class="section-title text-success border-bottom pb-2 mb-2" style="font-size: 1rem;">
+                        <i class="fas fa-file-prescription"></i> PHÁC ĐỒ ĐIỀU TRỊ (AI)
+                    </h5>
+                    <div class="p-2 bg-light rounded border">
+                        <div class="treatment-content text-dark text-start"
+                            style="white-space: pre-line; font-size: 0.95rem; line-height: 1.4; max-height: 250px; overflow-y: auto;">
+                            {{ report.treatment_summary or "Chưa có thông tin điều trị cho bệnh này." }}
+                        </div>
+                    </div>
+                </div>
+                {% if report.yolo_time %}
+                <div class="mb-3">
+                    <h5 class="section-title text-success border-bottom pb-2 mb-2" style="font-size: 1rem;">
+                        <i class="fas fa-bolt"></i> THÔNG SỐ HIỆU NĂNG
+                    </h5>
+                    <div class="row text-center bg-light rounded border py-2 mx-0">
+                        <div class="col-6 border-end">
+                            <small class="text-muted d-block">YOLO Inference</small>
+                            <span class="fw-bold text-info">{{ "%.3f"|format(report.yolo_time) }}s</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Tổng thời gian</small>
+                            <span class="fw-bold text-success">{{ "%.3f"|format(report.total_time or 0) }}s</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="mt-4 pt-3 border-top text-muted report-footer" style="font-size: 0.9rem;">
+            <p class="mb-1"><em>Kết quả này được tạo tự động bởi AI và chỉ mang tính chất tham khảo.</em></p>
+            <div class="mt-2 mb-2 no-print">
+                <p class="mb-1" style="font-size: 0.85rem;">Kết quả không chính xác?</p>
+                <button class="btn btn-outline-danger btn-sm py-1 px-2" data-bs-toggle="modal"
+                    data-bs-target="#feedbackModal" style="font-size: 0.8rem;">
+                    <i class="fas fa-exclamation-triangle"></i> Báo cáo sai sót & Đóng góp dữ liệu
+                </button>
+            </div>
+            <p class="small mb-1" style="font-size: 0.85rem;">Vui lòng tham vấn ý kiến kỹ sư nông nghiệp trước khi sử
+                dụng thuốc bảo vệ thực vật.</p>
+            <div class="mt-2">
+                <small style="font-size: 0.8rem;">Leaf-Check AI | Liên hệ: support@bacsycay.click</small>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg"
+            style="background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(20px);">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title text-danger fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Báo Cáo Kết
+                    Quả Sai</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-white">
+                <p class="mb-4 opacity-75 text-start">Cảm ơn bạn đã đóng góp! Dữ liệu của bạn sẽ giúp AI học hỏi và
+                    thông minh hơn sau mỗi 24h.</p>
+                <form id="feedbackForm">
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">Tên loại cây đúng:</label>
+                        <input type="text" class="form-control bg-dark border-secondary text-white" id="feedbackPlant"
+                            placeholder="Ví dụ: Xoài, Cà Phê..." required list="plantList">
+                        <datalist id="plantList"></datalist>
+                        <div class="form-text text-white-50">Nhập tên tiếng Việt có dấu.</div>
+                    </div>
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">Tên bệnh đúng:</label>
+                        <input type="text" class="form-control bg-dark border-secondary text-white" id="feedbackDisease"
+                            placeholder="Ví dụ: Thán thư, Gỉ sắt..." required list="diseaseList">
+                        <datalist id="diseaseList"></datalist>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25">
+                <button type="button" class="btn btn-outline-light rounded-pill px-4"
+                    data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" id="btn-submit-modal-feedback">Gửi Báo
+                    Cáo</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Đồng bộ report_id với scripts.js để dùng hàm submitFeedback chung
+    window.currentReportId = "{{ report.id }}";
+    // Chuyển markdown cơ bản trong phác đồ (**, *) thành HTML để không hiển thị dấu ** trên web/PDF
+    document.addEventListener('DOMContentLoaded', function () {
+        // Fetch plants and diseases for the modal datalists
+        fetch('/api/community/metadata')
+            .then(response => response.json())
+            .then(data => {
+                const plantList = document.getElementById('plantList');
+                const diseaseList = document.getElementById('diseaseList');
+
+                if (plantList && data.plants) {
+                    plantList.innerHTML = data.plants.map(p => `<option value="${p}">`).join('');
+                }
+                if (diseaseList && data.diseases) {
+                    // Combine with the full names from /api/diseases if desired, 
+                    // but the user wanted separate fields.
+                    diseaseList.innerHTML = data.diseases.map(d => `<option value="${d}">`).join('');
+                }
+            })
+            .catch(err => console.error('Error fetching metadata:', err));
+
+        const el = document.querySelector('.treatment-content');
+        if (!el) return;
+        const raw = el.textContent || '';
+        let html = raw
+            // **đậm** -> <strong>
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1<\/strong>')
+            // *nghiêng* -> <em>
+            .replace(/\*(.+?)\*/g, '<em>$1<\/em>')
+            // Xuống dòng
+            .replace(/\n/g, '<br>');
+        el.innerHTML = html;
+    });
+</script>
+{% endblock %}
