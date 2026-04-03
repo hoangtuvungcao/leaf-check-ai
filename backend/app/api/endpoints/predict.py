@@ -1,24 +1,22 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
-from sqlalchemy.orm import Session
-import shutil
-import time
-from pathlib import Path
-from app.schemas.response import PredictionResponse
-from app.services.ai_service import bo_phan_loai
-from app.db.session import get_db
-from app.models.report import Report
-from app.models.user import User
-from app.api import deps
-from typing import Optional
 import asyncio
+import time
+from typing import Optional
 
-import json
+from fastapi import APIRouter, Depends, File, UploadFile
+from sqlalchemy.orm import Session
+
+from app.api import deps
+from app.core.config import cai_dat
+from app.db.session import get_db
+from app.models.user import User
+from app.schemas.response import PredictionResponse
+from app.services.diagnosis_service import diagnosis_service
+from app.services.settings_service import settings_service
+from app.utils.observability import elapsed_ms, structured_log
 
 router = APIRouter()
 
-
-THU_MUC_TAI_LEN = Path("app/static/uploads")
-THU_MUC_TAI_LEN.mkdir(parents=True, exist_ok=True)
+THU_MUC_TAI_LEN = cai_dat.UPLOAD_DIR
 
 @router.post("/predict", response_model=PredictionResponse)
 async def nhan_dien_benh_la(
@@ -26,56 +24,70 @@ async def nhan_dien_benh_la(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(deps.get_current_user)
 ):
-    start_total = time.time()
-    
-    if not file.content_type.startswith("image/"):
+    started_at = time.monotonic()
+    if not file.content_type or not file.content_type.startswith("image/"):
         return PredictionResponse(
-            success=False, 
+            success=False,
             error="File không hợp lệ. Vui lòng upload ảnh."
         )
 
-    duong_dan_file = THU_MUC_TAI_LEN / file.filename
     try:
-        with duong_dan_file.open("wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-    except Exception as e:
-         return PredictionResponse(
-             success=False, 
-             error=f"Lỗi khi lưu file: {str(e)}"
-         )
-
-    try:
-        with open(duong_dan_file, "rb") as f:
-            du_lieu_anh = f.read()
-            
-        loop = asyncio.get_event_loop()
-        ket_qua = await loop.run_in_executor(None, bo_phan_loai.du_doan, du_lieu_anh)
-        
-        image_url_frontend = f"/static/uploads/{file.filename}"
-        ket_qua.image_url = image_url_frontend
-
-        try:
-            new_report = Report(
-                image_path=image_url_frontend,
-                disease_name=ket_qua.name,
-                confidence=ket_qua.confidence,
-                treatment_summary=ket_qua.treatment,
-                user_id=current_user.id if current_user else None,
-                yolo_time=ket_qua.yolo_time,
-                total_time=round(time.time() - start_total, 3)
+        du_lieu_anh = await file.read()
+        if not du_lieu_anh:
+            return PredictionResponse(success=False, error="Ảnh rỗng hoặc không hợp lệ.")
+        if len(du_lieu_anh) > cai_dat.MAX_UPLOAD_IMAGE_BYTES:
+            return PredictionResponse(
+                success=False,
+                error=f"Ảnh vượt quá giới hạn {cai_dat.MAX_UPLOAD_IMAGE_BYTES // (1024 * 1024)}MB."
             )
-            db.add(new_report)
-            db.commit()
-            db.refresh(new_report)
-            ket_qua.report_id = new_report.id
+
+        loop = asyncio.get_event_loop()
+        effective_settings = settings_service.get_effective(db)
+        diagnosis_run = await loop.run_in_executor(
+            None,
+            lambda: diagnosis_service.analyze_image_bytes(
+                du_lieu_anh,
+                source="predict",
+                confidence_threshold=effective_settings.confidence_threshold,
+                upload_dir=THU_MUC_TAI_LEN,
+            ),
+        )
+        try:
+            diagnosis_service.save_report(
+                db,
+                diagnosis_run,
+                current_user=current_user,
+            )
         except Exception as db_e:
+            db.rollback()
             print(f"Lỗi lưu report vào DB: {db_e}")
 
-        ket_qua.total_time = round(time.time() - start_total, 3)
-        return PredictionResponse(success=True, data=ket_qua)
+        return PredictionResponse(success=True, data=diagnosis_run.result)
 
     except Exception as e:
+        structured_log(
+            "predict_failed",
+            user_id=current_user.id if current_user else None,
+            latency_ms=elapsed_ms(started_at),
+            error=str(e),
+        )
         return PredictionResponse(
-            success=False, 
+            success=False,
             error=f"Lỗi xử lý AI: {str(e)}"
         )
+    finally:
+        if "diagnosis_run" in locals():
+            structured_log(
+                "predict_completed",
+                user_id=current_user.id if current_user else None,
+                report_id=diagnosis_run.result.report_id,
+                decision=diagnosis_run.result.decision,
+                confidence=diagnosis_run.result.confidence,
+                review_required=diagnosis_run.result.review_required,
+                review_reason=diagnosis_run.result.review_reason,
+                top_predictions=[candidate.model_dump() for candidate in diagnosis_run.result.top_predictions],
+                quality_acceptable=diagnosis_run.result.quality_check.acceptable if diagnosis_run.result.quality_check else None,
+                quality_issues=diagnosis_run.result.quality_check.issues if diagnosis_run.result.quality_check else [],
+                latency_ms=elapsed_ms(started_at),
+                yolo_ms=int(round((diagnosis_run.result.yolo_time or 0.0) * 1000)),
+            )

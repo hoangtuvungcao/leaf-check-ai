@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_check_mobile/core/api_configuration.dart';
-import '../../core/api_client.dart';
-import '../../models/report.dart';
-import '../../core/app_theme.dart';
-import '../../widgets/glass_card.dart';
 import 'package:intl/intl.dart';
+
+import '../../core/api_client.dart';
+import '../../core/api_constants.dart';
+import '../../core/app_theme.dart';
+import '../../models/report.dart';
 import '../../widgets/disease_selection_dialog.dart';
+import '../../widgets/glass_card.dart';
 
 class DataTab extends StatefulWidget {
   const DataTab({super.key});
@@ -20,6 +21,7 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
 
   List<Report> _reports = [];
   List<Map<String, dynamic>> _communityData = [];
+  Map<String, dynamic> _reviewQueue = {};
 
   bool _isLoading = true;
   String? _error;
@@ -29,7 +31,7 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _loadData();
   }
 
@@ -45,9 +47,14 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
       final reportsFuture = _apiClient.getAdminReports();
       final communityFuture = _apiClient.getCommunityData();
       final metadataFuture = _apiClient.getMetadata();
+      final reviewFuture = _apiClient.getCommunityReviewQueue();
 
-      final results =
-          await Future.wait([reportsFuture, communityFuture, metadataFuture]);
+      final results = await Future.wait([
+        reportsFuture,
+        communityFuture,
+        metadataFuture,
+        reviewFuture,
+      ]);
 
       if (mounted) {
         setState(() {
@@ -56,6 +63,7 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
           final metadata = results[2] as Map<String, List<String>>;
           _commonDiseases = metadata['diseases'] ?? [];
           _commonPlants = metadata['plants'] ?? [];
+          _reviewQueue = Map<String, dynamic>.from(results[3] as Map);
           _isLoading = false;
         });
       }
@@ -69,21 +77,47 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
     }
   }
 
+  List<Map<String, dynamic>> get _pendingContributions =>
+      List<Map<String, dynamic>>.from(_reviewQueue['contributions'] ?? const []);
+
+  List<Map<String, dynamic>> get _pendingFeedbacks =>
+      List<Map<String, dynamic>>.from(_reviewQueue['feedbacks'] ?? const []);
+
+  Future<void> _approveContribution(int id) async {
+    await _apiClient.approveContributionReview(id);
+    await _loadData();
+  }
+
+  Future<void> _rejectContribution(int id) async {
+    await _apiClient.rejectContributionReview(id);
+    await _loadData();
+  }
+
+  Future<void> _approveFeedback(int id) async {
+    await _apiClient.approveFeedbackReview(id);
+    await _loadData();
+  }
+
+  Future<void> _rejectFeedback(int id) async {
+    await _apiClient.rejectFeedbackReview(id);
+    await _loadData();
+  }
+
   Future<void> _deleteReport(int id) async {
     try {
       await _apiClient.adminDeleteReport(id);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã xóa phiếu khám')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Đã xóa phiếu khám')));
         _loadData();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
       }
     }
   }
@@ -95,15 +129,21 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          title:
-              const Text('Xác nhận xóa', style: TextStyle(color: Colors.white)),
+          title: const Text(
+            'Xác nhận xóa',
+            style: TextStyle(color: Colors.white),
+          ),
           content: const SingleChildScrollView(
             child: ListBody(
               children: <Widget>[
-                Text('Bạn có chắc chắn muốn xóa phiếu khám này không?',
-                    style: TextStyle(color: Colors.white70)),
-                Text('Hành động này không thể hoàn tác.',
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
+                Text(
+                  'Bạn có chắc chắn muốn xóa phiếu khám này không?',
+                  style: TextStyle(color: Colors.white70),
+                ),
+                Text(
+                  'Hành động này không thể hoàn tác.',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
               ],
             ),
           ),
@@ -138,9 +178,9 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
       }
     }
   }
@@ -152,8 +192,10 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          title:
-              const Text('Xác nhận xóa', style: TextStyle(color: Colors.white)),
+          title: const Text(
+            'Xác nhận xóa',
+            style: TextStyle(color: Colors.white),
+          ),
           content: const Text(
             'Bạn có chắc chắn muốn xóa ảnh này không?',
             style: TextStyle(color: Colors.white70),
@@ -219,10 +261,13 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                     decoration: const InputDecoration(
                       labelText: 'Tên cây đúng',
                       labelStyle: TextStyle(color: Colors.white54),
-                      suffixIcon:
-                          Icon(Icons.arrow_drop_down, color: Colors.white54),
+                      suffixIcon: Icon(
+                        Icons.arrow_drop_down,
+                        color: Colors.white54,
+                      ),
                       enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white24)),
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
                     ),
                     onTap: () async {
                       final result = await showDialog<String>(
@@ -245,10 +290,13 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                     decoration: const InputDecoration(
                       labelText: 'Tên bệnh đúng',
                       labelStyle: TextStyle(color: Colors.white54),
-                      suffixIcon:
-                          Icon(Icons.arrow_drop_down, color: Colors.white54),
+                      suffixIcon: Icon(
+                        Icons.arrow_drop_down,
+                        color: Colors.white54,
+                      ),
                       enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white24)),
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
                     ),
                     onTap: () async {
                       final result = await showDialog<String>(
@@ -267,8 +315,10 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
               ),
               actions: [
                 TextButton(
-                  child: const Text('Hủy',
-                      style: TextStyle(color: Colors.white54)),
+                  child: const Text(
+                    'Hủy',
+                    style: TextStyle(color: Colors.white54),
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
                 ElevatedButton(
@@ -283,8 +333,8 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                               diseaseController.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content:
-                                      Text('Vui lòng nhập đầy đủ thông tin')),
+                                content: Text('Vui lòng nhập đầy đủ thông tin'),
+                              ),
                             );
                             return;
                           }
@@ -292,14 +342,18 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                           setState(() => isSubmitting = true);
 
                           try {
-                            await _apiClient.sendFeedback(report.id,
-                                plantController.text, diseaseController.text);
+                            await _apiClient.sendFeedback(
+                              report.id,
+                              plantController.text,
+                              diseaseController.text,
+                            );
 
                             if (context.mounted) {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                    content: Text('Cảm ơn bạn đã đóng góp!')),
+                                  content: Text('Cảm ơn bạn đã đóng góp!'),
+                                ),
                               );
                             }
                           } catch (e) {
@@ -316,7 +370,10 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2))
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
                       : const Text('Gửi Báo Cáo'),
                 ),
               ],
@@ -331,7 +388,8 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Center(
-          child: CircularProgressIndicator(color: AppTheme.primary));
+        child: CircularProgressIndicator(color: AppTheme.primary),
+      );
     }
 
     if (_error != null) {
@@ -377,6 +435,7 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
             tabs: const [
               Tab(text: "Phiếu Khám Gần Đây"),
               Tab(text: "Dữ Liệu Cộng Đồng"),
+              Tab(text: "Hàng Chờ Duyệt"),
             ],
           ),
         ),
@@ -387,6 +446,7 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
             children: [
               _buildReportsTab(),
               _buildCommunityTab(),
+              _buildReviewQueueTab(),
             ],
           ),
         ),
@@ -404,92 +464,137 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
               const Padding(
                 padding: EdgeInsets.all(32.0),
                 child: Center(
-                    child: Text('Chưa có dữ liệu',
-                        style: TextStyle(color: Colors.white54))),
+                  child: Text(
+                    'Chưa có dữ liệu',
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                ),
               )
             else
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
                   headingRowColor: WidgetStateProperty.all(
-                      Colors.white.withValues(alpha: 0.05)),
+                    Colors.white.withValues(alpha: 0.05),
+                  ),
                   dataRowColor: WidgetStateProperty.all(Colors.transparent),
                   columns: const [
                     DataColumn(
-                        label: Text('ID',
-                            style: TextStyle(color: Colors.white70))),
+                      label: Text(
+                        'ID',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
                     DataColumn(
-                        label: Text('Thời Gian',
-                            style: TextStyle(color: Colors.white70))),
+                      label: Text(
+                        'Thời Gian',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
                     DataColumn(
-                        label: Text('Chẩn Đoán',
-                            style: TextStyle(color: Colors.white70))),
+                      label: Text(
+                        'Chẩn Đoán',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
                     DataColumn(
-                        label: Text('Người Dùng',
-                            style: TextStyle(color: Colors.white70))),
+                      label: Text(
+                        'Người Dùng',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
                     DataColumn(
-                        label: Text('Thao Tác',
-                            style: TextStyle(color: Colors.white70))),
+                      label: Text(
+                        'Thao Tác',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
                   ],
                   rows: _reports.map((report) {
                     return DataRow(
                       key: ValueKey(report.id),
                       cells: [
-                        DataCell(Text('#${report.id}',
+                        DataCell(
+                          Text(
+                            '#${report.id}',
                             style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold))),
-                        DataCell(Text(
-                          DateFormat('dd/MM/yyyy HH:mm')
-                              .format(report.createdAt),
-                          style: const TextStyle(color: Colors.white70),
-                        )),
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            DateFormat(
+                              'dd/MM/yyyy HH:mm',
+                            ).format(report.createdAt),
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                        ),
                         DataCell(
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white10,
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(color: Colors.white24),
                             ),
-                            child: Text(report.diseaseName,
-                                style: const TextStyle(color: Colors.white)),
+                            child: Text(
+                              report.diseaseName,
+                              style: const TextStyle(color: Colors.white),
+                            ),
                           ),
                         ),
-                        DataCell(Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 12,
-                              backgroundColor: AppTheme.primary,
-                              child: Text(
-                                (report.userName ?? 'User')
-                                    .substring(0, 1)
-                                    .toUpperCase(),
-                                style: const TextStyle(
-                                    fontSize: 10, color: Colors.white),
+                        DataCell(
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 12,
+                                backgroundColor: AppTheme.primary,
+                                child: Text(
+                                  (report.userName ?? 'User')
+                                      .substring(0, 1)
+                                      .toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(report.userName ?? 'Khách',
-                                style: const TextStyle(color: Colors.white70)),
-                          ],
-                        )),
-                        DataCell(Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.feedback_outlined,
-                                  color: Colors.orangeAccent, size: 20),
-                              onPressed: () => _showFeedbackDialog(report),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline,
-                                  color: Colors.redAccent, size: 20),
-                              onPressed: () => _confirmDelete(report.id),
-                            ),
-                          ],
-                        )),
+                              const SizedBox(width: 8),
+                              Text(
+                                report.userName ?? 'Khách',
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                            ],
+                          ),
+                        ),
+                        DataCell(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.feedback_outlined,
+                                  color: Colors.orangeAccent,
+                                  size: 20,
+                                ),
+                                onPressed: () => _showFeedbackDialog(report),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.redAccent,
+                                  size: 20,
+                                ),
+                                onPressed: () => _confirmDelete(report.id),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     );
                   }).toList(),
@@ -504,8 +609,10 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
   Widget _buildCommunityTab() {
     if (_communityData.isEmpty) {
       return const Center(
-        child: Text("Chưa có dữ liệu đóng góp từ cộng đồng.",
-            style: TextStyle(color: Colors.white54)),
+        child: Text(
+          "Chưa có dữ liệu đóng góp từ cộng đồng.",
+          style: TextStyle(color: Colors.white54),
+        ),
       );
     }
 
@@ -537,15 +644,19 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                 children: [
                   Expanded(
                     child: ClipRRect(
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(16)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
                       child: Image.network(
                         fullUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return const Center(
-                              child: Icon(Icons.broken_image,
-                                  color: Colors.white24));
+                            child: Icon(
+                              Icons.broken_image,
+                              color: Colors.white24,
+                            ),
+                          );
                         },
                       ),
                     ),
@@ -572,8 +683,11 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
                       color: Colors.redAccent,
                       shape: BoxShape.circle,
                     ),
-                    child:
-                        const Icon(Icons.delete, color: Colors.white, size: 16),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                   ),
                 ),
               ),
@@ -581,6 +695,154 @@ class _DataTabState extends State<DataTab> with SingleTickerProviderStateMixin {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildReviewQueueTab() {
+    if (_pendingContributions.isEmpty && _pendingFeedbacks.isEmpty) {
+      return const Center(
+        child: Text(
+          "Không có dữ liệu nào đang chờ duyệt.",
+          style: TextStyle(color: Colors.white54),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_pendingContributions.isNotEmpty) ...[
+            const Text(
+              'Đóng góp cộng đồng chờ duyệt',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ..._pendingContributions.map(_buildContributionReviewCard),
+            const SizedBox(height: 24),
+          ],
+          if (_pendingFeedbacks.isNotEmpty) ...[
+            const Text(
+              'Correction / feedback chờ duyệt',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ..._pendingFeedbacks.map(_buildFeedbackReviewCard),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContributionReviewCard(Map<String, dynamic> item) {
+    final label = item['class_label']?.toString() ?? '';
+    final plant = item['plant_name']?.toString() ?? '';
+    final disease = item['disease_name']?.toString() ?? '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Contribution #${item['id']}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$plant - $disease',
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+            if (item['description'] != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                item['description'].toString(),
+                style: const TextStyle(color: Colors.white60),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _approveContribution(item['id'] as int),
+                  icon: const Icon(Icons.check, size: 16),
+                  label: const Text('Duyệt'),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _rejectContribution(item['id'] as int),
+                  icon: const Icon(Icons.close, size: 16),
+                  label: const Text('Từ chối'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFeedbackReviewCard(Map<String, dynamic> item) {
+    final correction = item['user_correction']?.toString() ?? '';
+    final aiPrediction = item['ai_prediction']?.toString() ?? 'N/A';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Feedback #${item['id']}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'AI dự đoán: $aiPrediction',
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Người dùng sửa: $correction',
+              style: const TextStyle(color: Colors.orangeAccent),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _approveFeedback(item['id'] as int),
+                  icon: const Icon(Icons.check, size: 16),
+                  label: const Text('Duyệt'),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _rejectFeedback(item['id'] as int),
+                  icon: const Icon(Icons.close, size: 16),
+                  label: const Text('Từ chối'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

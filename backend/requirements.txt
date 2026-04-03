@@ -12,7 +12,7 @@ sqlalchemy==2.0.25
 # Authentication & Security
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
-bcrypt==4.1.2
+bcrypt==4.0.1
 
 # AI & Machine Learning
 ultralytics==8.1.0
@@ -24,3 +24,4 @@ pillow==10.2.0
 apscheduler==3.10.4
 python-dotenv==1.0.0
 requests==2.31.0
+httpx<0.28

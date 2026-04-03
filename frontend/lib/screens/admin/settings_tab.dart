@@ -34,8 +34,8 @@ class _SettingsTabState extends State<SettingsTab> {
       final settings = await _apiClient.getSettings();
       if (mounted) {
         setState(() {
-          _confidenceThreshold =
-              (settings['confidence_threshold'] ?? 0.7).toDouble();
+          _confidenceThreshold = (settings['confidence_threshold'] ?? 0.7)
+              .toDouble();
           _epochs = settings['epochs'] ?? 10;
           _batchSize = settings['batch_size'] ?? 16;
           _trainingIntervalHours = settings['training_interval_hours'] ?? 24;
@@ -96,7 +96,8 @@ class _SettingsTabState extends State<SettingsTab> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Center(
-          child: CircularProgressIndicator(color: AppTheme.primary));
+        child: CircularProgressIndicator(color: AppTheme.primary),
+      );
     }
 
     if (_error != null) {
@@ -109,7 +110,9 @@ class _SettingsTabState extends State<SettingsTab> {
             Text('Lỗi: $_error', style: const TextStyle(color: Colors.white70)),
             const SizedBox(height: 16),
             ElevatedButton(
-                onPressed: _loadSettings, child: const Text('Thử lại')),
+              onPressed: _loadSettings,
+              child: const Text('Thử lại'),
+            ),
           ],
         ),
       );
@@ -147,7 +150,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         onChanged: (v) =>
                             setState(() => _confidenceThreshold = v),
                         helperText:
-                            'Mức độ tin cậy tối thiểu để AI đưa ra quyết định.',
+                            'Được backend dùng trực tiếp ở luồng nhận diện thật để quyết định trả về bệnh hay chuyển sang trạng thái chưa xác định.',
                       ),
                       _buildNumberField(
                         label: 'Epochs (Số vòng lặp)',
@@ -168,19 +171,25 @@ class _SettingsTabState extends State<SettingsTab> {
                         label: 'Chu Kỳ Auto-Train (Giờ)',
                         initialValue: _trainingIntervalHours,
                         onSaved: (v) => _trainingIntervalHours = int.parse(v!),
+                        helperText:
+                            'Khi bật auto-train, training worker sẽ tạo run mới theo đúng chu kỳ này.',
                       ),
                     ),
 
                     const SizedBox(height: 24),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Kích hoạt Tự Động Huấn Luyện',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold)),
+                      title: const Text(
+                        'Kích hoạt Tự Động Huấn Luyện',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       subtitle: const Text(
-                          'Hệ thống sẽ tự động huấn luyện lại mô hình theo chu kỳ',
-                          style: TextStyle(color: Colors.white54)),
+                        'Web/API sẽ đọc cài đặt này de xac dinh co duoc tao auto training run hay khong; worker se la process thuc thi run.',
+                        style: TextStyle(color: Colors.white54),
+                      ),
                       value: _autoTrainEnabled,
                       activeTrackColor: AppTheme.primary.withValues(alpha: 0.5),
                       activeThumbColor: AppTheme.primary,
@@ -198,19 +207,25 @@ class _SettingsTabState extends State<SettingsTab> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                           child: _isSaving
                               ? const CircularProgressIndicator(
-                                  color: Colors.white)
+                                  color: Colors.white,
+                                )
                               : const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(Icons.save, color: Colors.white),
                                     SizedBox(width: 8),
-                                    Text('Lưu Cài Đặt',
-                                        style: TextStyle(
-                                            fontSize: 16, color: Colors.white)),
+                                    Text(
+                                      'Lưu Cài Đặt',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                                   ],
                                 ),
                         ),
@@ -239,13 +254,7 @@ class _SettingsTabState extends State<SettingsTab> {
             ],
           );
         } else {
-          return Column(
-            children: [
-              left,
-              const SizedBox(height: 16),
-              right,
-            ],
-          );
+          return Column(children: [left, const SizedBox(height: 16), right]);
         }
       },
     );
@@ -267,14 +276,22 @@ class _SettingsTabState extends State<SettingsTab> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-              child: Text(label,
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
-            Text(value.toStringAsFixed(2),
-                style: const TextStyle(
-                    color: AppTheme.primary, fontWeight: FontWeight.bold)),
+            Text(
+              value.toStringAsFixed(2),
+              style: const TextStyle(
+                color: AppTheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
         Slider(
@@ -287,8 +304,10 @@ class _SettingsTabState extends State<SettingsTab> {
           onChanged: onChanged,
         ),
         if (helperText != null)
-          Text(helperText,
-              style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(
+            helperText,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
       ],
     );
   }
@@ -297,13 +316,18 @@ class _SettingsTabState extends State<SettingsTab> {
     required String label,
     required int initialValue,
     required FormFieldSetter<String> onSaved,
+    String? helperText,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 8),
         TextFormField(
           initialValue: initialValue.toString(),
@@ -313,18 +337,29 @@ class _SettingsTabState extends State<SettingsTab> {
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.05),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
           ),
           onSaved: onSaved,
           validator: (v) {
             if (v == null || v.isEmpty) return 'Vui lòng nhập giá trị';
             if (int.tryParse(v) == null) return 'Phải là số nguyên';
+            if (int.parse(v) <= 0) return 'Giá trị phải lớn hơn 0';
             return null;
           },
         ),
+        if (helperText != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            helperText,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
+        ],
       ],
     );
   }

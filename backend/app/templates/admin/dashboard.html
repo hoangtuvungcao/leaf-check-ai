@@ -150,6 +150,56 @@
             </div>
             <div class="tab-pane fade" id="training" role="tabpanel">
                 <h2 class="mb-4 text-dark fw-bold">Trung Tâm Huấn Luyện AI</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Predict P95</div>
+                                <div class="fw-bold fs-5" id="obsPredictP95">N/A</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">YOLO P95</div>
+                                <div class="fw-bold fs-5" id="obsYoloP95">N/A</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Review Rate</div>
+                                <div class="fw-bold fs-5" id="obsReviewRate">N/A</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Chat P95</div>
+                                <div class="fw-bold fs-5" id="obsChatP95">N/A</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Gemini Tokens</div>
+                                <div class="fw-bold fs-5" id="obsGeminiTokens">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-xl-2">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Queue Lag</div>
+                                <div class="fw-bold fs-5" id="obsQueueLag">N/A</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="row">
                     <div class="col-lg-8">
                         <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
@@ -186,12 +236,12 @@
                             <div class="card-body">
                                 <div class="d-grid gap-3">
                                     <button id="startTrainingBtn" class="btn btn-primary btn-lg"
-                                        onclick="startTraining()" {% if training_state.status=='training' %}disabled{%
+                                        onclick="startTraining()" {% if training_state.status in ['queued', 'running', 'cancel_requested'] %}disabled{%
                                         endif %}>
                                         <i class="fas fa-play me-2"></i> Bắt Đầu Huấn Luyện
                                     </button>
                                     <button id="stopTrainingBtn" class="btn btn-outline-danger btn-lg"
-                                        onclick="stopTraining()" {% if training_state.status !='training' %}disabled{%
+                                        onclick="stopTraining()" {% if training_state.status not in ['queued', 'running', 'cancel_requested'] %}disabled{%
                                         endif %}>
                                         <i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ
                                     </button>
@@ -200,6 +250,26 @@
                                 <div class="alert alert-info small">
                                     <i class="fas fa-info-circle me-1"></i>
                                     Mô hình sẽ được huấn luyện dựa trên cấu hình trong phần <strong>Cài Đặt</strong>.
+                                </div>
+                                <div class="border rounded p-3 bg-light">
+                                    <div class="fw-bold small text-uppercase text-muted mb-2">Quality Gate</div>
+                                    <div class="small text-muted" id="qualityGateSummary">
+                                        Đang chờ tải cấu hình quality gate...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white border-0 py-3 fw-bold">
+                                Runtime Events
+                            </div>
+                            <div class="card-body">
+                                <div id="runtimeEvents" class="small font-monospace text-muted">
+                                    Chưa có runtime events.
                                 </div>
                             </div>
                         </div>
@@ -344,6 +414,7 @@
     let currentLogs = [];
     let isRequesting = false;
     let isActionPending = false; // Cờ chặn polling đè trạng thái nút khi đang request
+    let trainingEventSource = null;
     // Ghi nhớ Tab (Tab Persistence)
     document.addEventListener("DOMContentLoaded", function () {
         console.log("Dashboard Script Loaded via Block Scripts");
@@ -354,9 +425,8 @@
                 return new bootstrap.Tooltip(tooltipTriggerEl)
             })
         }
-        // Khởi động polling liên tục (2 giây/lần) ngay khi vào trang
-        setInterval(updateTrainingStatus, 2000);
-        updateTrainingStatus(); // Gọi ngay lần đầu
+        connectTrainingStream();
+        updateTrainingStatus(); // Fallback lần đầu
         const activeTab = sessionStorage.getItem('adminActiveTab');
         if (activeTab) {
             const tabEl = document.querySelector(`a[href="${activeTab}"]`);
@@ -473,6 +543,156 @@
                 isActionPending = false;
             });
     }
+    function applyTrainingStatus(data) {
+        if (!data) return;
+        const badge = document.getElementById('trainingStatusBadge');
+        const bar = document.getElementById('trainingProgressBar');
+        const logs = document.getElementById('trainingLogs');
+        const formatMetric = (value, suffix = '') => {
+            if (value === null || value === undefined || value === '') return 'N/A';
+            return `${value}${suffix}`;
+        };
+        const formatPercent = (value) => {
+            if (value === null || value === undefined) return 'N/A';
+            return `${(Number(value) * 100).toFixed(1)}%`;
+        };
+        if (!isActionPending) {
+            const startBtn = document.getElementById('startTrainingBtn');
+            const stopBtn = document.getElementById('stopTrainingBtn');
+            if (['queued', 'running', 'cancel_requested'].includes(data.status)) {
+                if (startBtn) {
+                    startBtn.disabled = true;
+                    startBtn.innerHTML = data.status === 'queued'
+                        ? '<i class="fas fa-clock me-2"></i> Đang Chờ Worker...'
+                        : '<i class="fas fa-play me-2"></i> Đang Huấn Luyện...';
+                }
+                if (stopBtn) {
+                    stopBtn.disabled = false;
+                    stopBtn.innerHTML = '<i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ';
+                }
+            } else {
+                if (startBtn) {
+                    startBtn.disabled = false;
+                    startBtn.innerHTML = '<i class="fas fa-play me-2"></i> Bắt Đầu Huấn Luyện';
+                }
+                if (stopBtn) {
+                    stopBtn.disabled = true;
+                    stopBtn.innerHTML = '<i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ';
+                }
+            }
+        }
+        if (badge) {
+            if (data.status === 'running') {
+                badge.innerText = 'RUNNING';
+                badge.className = 'badge bg-warning text-dark';
+            } else if (data.status === 'queued') {
+                badge.innerText = 'QUEUED';
+                badge.className = 'badge bg-info text-dark';
+            } else if (data.status === 'cancel_requested') {
+                badge.innerText = 'STOPPING';
+                badge.className = 'badge bg-warning text-dark';
+            } else {
+                const s = data.status || 'idle';
+                badge.innerText = s.toUpperCase();
+                if (s === 'completed') badge.className = 'badge bg-success';
+                else if (s === 'canceled') badge.className = 'badge bg-secondary';
+                else if (s === 'failed') badge.className = 'badge bg-danger';
+                else badge.className = 'badge bg-secondary';
+            }
+        }
+        if (bar) {
+            bar.style.width = (data.progress || 0) + '%';
+            bar.innerText = (data.progress || 0) + '%';
+        }
+        if (logs && data.logs) {
+            const cleanLogs = data.logs.map(stripAnsi);
+            if (JSON.stringify(cleanLogs) !== JSON.stringify(currentLogs)) {
+                const isAtBottom = logs.scrollHeight - logs.scrollTop <= logs.clientHeight + 80;
+                logs.innerHTML = '';
+                if (cleanLogs.length === 0) {
+                    logs.innerHTML = '<div class="text-secondary opacity-50">Đang chờ lệnh...</div>';
+                } else {
+                    cleanLogs.forEach(log => {
+                        const div = document.createElement('div');
+                        div.textContent = log;
+                        logs.appendChild(div);
+                    });
+                }
+                if (isAtBottom) {
+                    logs.scrollTop = logs.scrollHeight;
+                }
+                currentLogs = cleanLogs;
+            }
+        }
+        const predict = (data.observability || {}).predict || {};
+        const chat = (data.observability || {}).chat || {};
+        const runtimeEvents = (data.observability || {}).recent_events || [];
+        const qualityGate = (data.health || {}).quality_gate || {};
+        const predictLatency = predict.latency_ms || {};
+        const predictYolo = predict.yolo_ms || {};
+        const chatLatency = chat.latency_ms || {};
+        const geminiUsage = chat.gemini_usage || {};
+        const metrics = data.metrics || {};
+        const setText = (id, value) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        };
+        setText('obsPredictP95', formatMetric(predictLatency.p95, ' ms'));
+        setText('obsYoloP95', formatMetric(predictYolo.p95, ' ms'));
+        setText('obsReviewRate', formatPercent(predict.review_rate));
+        setText('obsChatP95', formatMetric(chatLatency.p95, ' ms'));
+        setText('obsGeminiTokens', formatMetric(geminiUsage.total_tokens, ''));
+        setText('obsQueueLag', formatMetric(metrics.queue_lag_ms, ' ms'));
+        const qualityGateSummary = document.getElementById('qualityGateSummary');
+        if (qualityGateSummary) {
+            qualityGateSummary.textContent =
+                `conf >= ${qualityGate.confidence_threshold ?? 'N/A'}, ` +
+                `margin >= ${qualityGate.margin_threshold ?? 'N/A'}, ` +
+                `brightness ${qualityGate.min_brightness ?? 'N/A'}-${qualityGate.max_brightness ?? 'N/A'}, ` +
+                `edge >= ${qualityGate.min_edge_score ?? 'N/A'}`;
+        }
+        const runtimeEventsContainer = document.getElementById('runtimeEvents');
+        if (runtimeEventsContainer) {
+            if (!runtimeEvents.length) {
+                runtimeEventsContainer.innerHTML = 'Chưa có runtime events.';
+            } else {
+                runtimeEventsContainer.innerHTML = runtimeEvents.slice(0, 8).map(event => {
+                    const detail = [
+                        event.route ? `route=${event.route}` : null,
+                        event.decision ? `decision=${event.decision}` : null,
+                        event.review_reason ? `reason=${event.review_reason}` : null,
+                        event.latency_ms ? `latency=${event.latency_ms}ms` : null,
+                        event.queue_lag_ms ? `queue=${event.queue_lag_ms}ms` : null,
+                    ].filter(Boolean).join(' | ');
+                    return `<div class="mb-1">[${event.event}] ${detail}</div>`;
+                }).join('');
+            }
+        }
+    }
+    function connectTrainingStream() {
+        if (!window.EventSource) {
+            setInterval(updateTrainingStatus, 3000);
+            return;
+        }
+        if (trainingEventSource) {
+            trainingEventSource.close();
+        }
+        trainingEventSource = new EventSource('/admin/train/stream');
+        trainingEventSource.onmessage = (event) => {
+            try {
+                applyTrainingStatus(JSON.parse(event.data));
+            } catch (error) {
+                console.error('Stream parse error:', error);
+            }
+        };
+        trainingEventSource.onerror = () => {
+            if (trainingEventSource) {
+                trainingEventSource.close();
+                trainingEventSource = null;
+            }
+            setTimeout(updateTrainingStatus, 1000);
+        };
+    }
     function updateTrainingStatus() {
         if (isRequesting) return;
         isRequesting = true;
@@ -488,70 +708,7 @@
             .then(data => {
                 if (!data) return; // Prevent errors if redirected
                 isRequesting = false;
-                const badge = document.getElementById('trainingStatusBadge');
-                const bar = document.getElementById('trainingProgressBar');
-                const logs = document.getElementById('trainingLogs');
-                // Chỉ update buttons nếu không có action (Start/Stop) đang pending
-                if (!isActionPending) {
-                    const startBtn = document.getElementById('startTrainingBtn');
-                    const stopBtn = document.getElementById('stopTrainingBtn');
-                    if (data.status === 'training') {
-                        if (startBtn) {
-                            startBtn.disabled = true;
-                            startBtn.innerHTML = '<i class="fas fa-play me-2"></i> Đang Huấn Luyện...';
-                        }
-                        if (stopBtn) {
-                            stopBtn.disabled = false;
-                            stopBtn.innerHTML = '<i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ';
-                        }
-                    } else {
-                        if (startBtn) {
-                            startBtn.disabled = false;
-                            startBtn.innerHTML = '<i class="fas fa-play me-2"></i> Bắt Đầu Huấn Luyện';
-                        }
-                        if (stopBtn) {
-                            stopBtn.disabled = true;
-                            stopBtn.innerHTML = '<i class="fas fa-stop me-2"></i> Dừng / Hủy Bỏ';
-                        }
-                    }
-                }
-                if (badge) {
-                    // Update Badge logic
-                    if (data.status === 'training') {
-                        badge.innerText = 'TRAINING';
-                        badge.className = 'badge bg-warning text-dark';
-                    } else {
-                        const s = data.status || 'idle';
-                        badge.innerText = s.toUpperCase();
-                        if (s === 'completed') badge.className = 'badge bg-success';
-                        else if (s === 'failed') badge.className = 'badge bg-danger';
-                        else badge.className = 'badge bg-secondary';
-                    }
-                }
-                if (bar) {
-                    bar.style.width = (data.progress || 0) + '%';
-                    bar.innerText = (data.progress || 0) + '%';
-                }
-                if (logs && data.logs) {
-                    const cleanLogs = data.logs.map(stripAnsi);
-                    if (JSON.stringify(cleanLogs) !== JSON.stringify(currentLogs)) {
-                        const isAtBottom = logs.scrollHeight - logs.scrollTop <= logs.clientHeight + 80;
-                        logs.innerHTML = '';
-                        if (cleanLogs.length === 0) {
-                            logs.innerHTML = '<div class="text-secondary opacity-50">Đang chờ lệnh...</div>';
-                        } else {
-                            cleanLogs.forEach(log => {
-                                const div = document.createElement('div');
-                                div.textContent = log;
-                                logs.appendChild(div);
-                            });
-                        }
-                        if (isAtBottom) {
-                            logs.scrollTop = logs.scrollHeight;
-                        }
-                        currentLogs = cleanLogs;
-                    }
-                }
+                applyTrainingStatus(data);
             })
             .catch(err => {
                 isRequesting = false;

@@ -4,23 +4,35 @@
 *.swp
 *.swo
 .DS_Store
+.codex
+.codex/
 
 # Python & Backend
 __pycache__/
 *.py[cod]
 *$py.class
 backend/venv/
+backend/.venv/
 backend/.env
+backend/.env.local
+backend/.env.production
 backend/leaf_check.db
+leaf_check.db
 backend/app/static/uploads/*
 !backend/app/static/uploads/.gitkeep
+backend/tmp_smoke/
+backend/.coverage
+backend/htmlcov/
 
 # Flutter & Frontend
 frontend/.dart_tool/
+.flutter-plugins-dependencies
 frontend/.packages
 frontend/.pub-cache/
 frontend/.pub/
 frontend/build/
+frontend/.flutter-plugins
+frontend/*.iml
 frontend/android/app/src/main/res/drawable-*/
 frontend/ios/Pods/
 frontend/ios/Flutter/Generated.xcconfig
@@ -32,3 +44,4 @@ frontend/ios/Flutter/flutter_export_environment.sh
 *.weights
 !backend/yolo26n.pt
 !backend/yolov8m-cls.pt
+!backend/model_weights/yolo_leaf_model.pt

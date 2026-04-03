@@ -1,11 +1,12 @@
 import 'dart:developer';
 
+import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:http/http.dart' as http;
+
+import '../core/api_constants.dart';
 import '../models/report.dart';
-import '../core/api_configuration.dart';
 
 class PdfGenerator {
   static Future<void> generateAndPrintReport(Report report) async {
@@ -39,10 +40,7 @@ class PdfGenerator {
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
-        theme: pw.ThemeData.withFont(
-          base: ttf,
-          bold: ttfBold,
-        ),
+        theme: pw.ThemeData.withFont(base: ttf, bold: ttfBold),
         build: (context) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.center,
@@ -57,24 +55,35 @@ class PdfGenerator {
                 child: pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Text('Leaf-Check AI',
-                        style: pw.TextStyle(
-                            fontSize: 24,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.white)),
+                    pw.Text(
+                      'Leaf-Check AI',
+                      style: pw.TextStyle(
+                        fontSize: 24,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.white,
+                      ),
+                    ),
                     pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.end,
-                        children: [
-// ... (previous content preserved)
-                          pw.Text('PHIẾU KẾT QUẢ',
-                              style: const pw.TextStyle(
-                                  fontSize: 14, color: PdfColor(1, 1, 1, 0.9))),
-                          pw.Text('#${report.id}',
-                              style: pw.TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: pw.FontWeight.bold,
-                                  color: PdfColors.white)),
-                        ])
+                      crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      children: [
+                        // ... (previous content preserved)
+                        pw.Text(
+                          'PHIẾU KẾT QUẢ',
+                          style: const pw.TextStyle(
+                            fontSize: 14,
+                            color: PdfColor(1, 1, 1, 0.9),
+                          ),
+                        ),
+                        pw.Text(
+                          '#${report.id}',
+                          style: pw.TextStyle(
+                            fontSize: 14,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -95,64 +104,82 @@ class PdfGenerator {
                 width: double.infinity,
                 padding: const pw.EdgeInsets.all(16),
                 decoration: pw.BoxDecoration(
-                  border:
-                      pw.Border.all(color: const PdfColor(0.5, 0.5, 0.5, 0.2)),
-                  borderRadius:
-                      const pw.BorderRadius.all(pw.Radius.circular(8)),
+                  border: pw.Border.all(
+                    color: const PdfColor(0.5, 0.5, 0.5, 0.2),
+                  ),
+                  borderRadius: const pw.BorderRadius.all(
+                    pw.Radius.circular(8),
+                  ),
                   color: lightGreyColor,
                 ),
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Row(children: [
-                      pw.Container(
+                    pw.Row(
+                      children: [
+                        pw.Container(
                           width: 4,
                           height: 16,
                           color: greenColor,
-                          margin: const pw.EdgeInsets.only(right: 8)),
-                      pw.Text('KẾT QUẢ CHẨN ĐOÁN',
+                          margin: const pw.EdgeInsets.only(right: 8),
+                        ),
+                        pw.Text(
+                          'KẾT QUẢ CHẨN ĐOÁN',
                           style: pw.TextStyle(
-                              color: greenColor,
-                              fontWeight: pw.FontWeight.bold)),
-                    ]),
+                            color: greenColor,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                     pw.SizedBox(height: 12),
                     pw.Row(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          if (image != null)
-                            pw.Container(
-                              width: 120,
-                              height: 120,
-                              margin: const pw.EdgeInsets.only(right: 16),
-                              child: pw.ClipRRect(
-                                horizontalRadius: 8,
-                                verticalRadius: 8,
-                                child: pw.Image(image, fit: pw.BoxFit.cover),
-                              ),
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        if (image != null)
+                          pw.Container(
+                            width: 120,
+                            height: 120,
+                            margin: const pw.EdgeInsets.only(right: 16),
+                            child: pw.ClipRRect(
+                              horizontalRadius: 8,
+                              verticalRadius: 8,
+                              child: pw.Image(image, fit: pw.BoxFit.cover),
                             ),
-                          pw.Expanded(
-                              child: pw.Column(
+                          ),
+                        pw.Expanded(
+                          child: pw.Column(
                             crossAxisAlignment: pw.CrossAxisAlignment.start,
                             children: [
-                              pw.Text(report.diseaseName,
-                                  style: pw.TextStyle(
-                                      fontSize: 22,
-                                      color: orangeColor,
-                                      fontWeight: pw.FontWeight.bold)),
+                              pw.Text(
+                                report.diseaseName,
+                                style: pw.TextStyle(
+                                  fontSize: 22,
+                                  color: orangeColor,
+                                  fontWeight: pw.FontWeight.bold,
+                                ),
+                              ),
                               pw.SizedBox(height: 4),
                               pw.Text(
-                                  'Độ tin cậy: ${(report.confidence * 100).toStringAsFixed(1)}%',
-                                  style: pw.TextStyle(
-                                      color: orangeColor,
-                                      fontWeight: pw.FontWeight.bold)),
+                                'Độ tin cậy: ${(report.confidence * 100).toStringAsFixed(1)}%',
+                                style: pw.TextStyle(
+                                  color: orangeColor,
+                                  fontWeight: pw.FontWeight.bold,
+                                ),
+                              ),
                               if (report.yoloTime != null)
                                 pw.Text(
-                                    'Thời gian xử lý: ${report.yoloTime!.toStringAsFixed(3)}s',
-                                    style: const pw.TextStyle(
-                                        fontSize: 10, color: PdfColors.grey)),
+                                  'Thời gian xử lý: ${report.yoloTime!.toStringAsFixed(3)}s',
+                                  style: const pw.TextStyle(
+                                    fontSize: 10,
+                                    color: PdfColors.grey,
+                                  ),
+                                ),
                             ],
-                          ))
-                        ])
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -163,25 +190,33 @@ class PdfGenerator {
                 width: double.infinity,
                 padding: const pw.EdgeInsets.all(16),
                 decoration: pw.BoxDecoration(
-                  border:
-                      pw.Border.all(color: const PdfColor(0.5, 0.5, 0.5, 0.2)),
-                  borderRadius:
-                      const pw.BorderRadius.all(pw.Radius.circular(8)),
+                  border: pw.Border.all(
+                    color: const PdfColor(0.5, 0.5, 0.5, 0.2),
+                  ),
+                  borderRadius: const pw.BorderRadius.all(
+                    pw.Radius.circular(8),
+                  ),
                 ),
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Row(children: [
-                      pw.Container(
+                    pw.Row(
+                      children: [
+                        pw.Container(
                           width: 4,
                           height: 16,
                           color: greenColor,
-                          margin: const pw.EdgeInsets.only(right: 8)),
-                      pw.Text('PHÁC ĐỒ ĐIỀU TRỊ',
+                          margin: const pw.EdgeInsets.only(right: 8),
+                        ),
+                        pw.Text(
+                          'PHÁC ĐỒ ĐIỀU TRỊ',
                           style: pw.TextStyle(
-                              color: greenColor,
-                              fontWeight: pw.FontWeight.bold)),
-                    ]),
+                            color: greenColor,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                     pw.SizedBox(height: 12),
                     _parseMarkdown(report.treatmentSummary, ttf, ttfBold),
                   ],
@@ -218,24 +253,33 @@ class PdfGenerator {
 
     for (final match in exp.allMatches(text)) {
       if (match.start > lastIndex) {
-        spans.add(pw.TextSpan(
-          text: text.substring(lastIndex, match.start),
-          style: pw.TextStyle(font: regular, fontSize: 12),
-        ));
+        spans.add(
+          pw.TextSpan(
+            text: text.substring(lastIndex, match.start),
+            style: pw.TextStyle(font: regular, fontSize: 12),
+          ),
+        );
       }
-      spans.add(pw.TextSpan(
-        text: match.group(1),
-        style: pw.TextStyle(
-            font: bold, fontSize: 12, fontWeight: pw.FontWeight.bold),
-      ));
+      spans.add(
+        pw.TextSpan(
+          text: match.group(1),
+          style: pw.TextStyle(
+            font: bold,
+            fontSize: 12,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
+      );
       lastIndex = match.end;
     }
 
     if (lastIndex < text.length) {
-      spans.add(pw.TextSpan(
-        text: text.substring(lastIndex),
-        style: pw.TextStyle(font: regular, fontSize: 12),
-      ));
+      spans.add(
+        pw.TextSpan(
+          text: text.substring(lastIndex),
+          style: pw.TextStyle(font: regular, fontSize: 12),
+        ),
+      );
     }
 
     return pw.RichText(text: pw.TextSpan(children: spans));

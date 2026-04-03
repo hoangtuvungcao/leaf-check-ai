@@ -1,0 +1,44 @@
+name: AI Regression Nightly
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+jobs:
+  chatbot-and-predict-regression:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Offline chatbot regression
+        run: |
+          . .venv/bin/activate
+          python -u scripts/test_chatbot_regression.py --generated-count 2000
+
+      - name: Predict regression
+        run: |
+          . .venv/bin/activate
+          python -u scripts/test_predict_regression.py
+
+      - name: Live Gemini regression
+        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          . .venv/bin/activate
+          python -u scripts/test_chatbot_regression.py --generated-count 200 --live-gemini

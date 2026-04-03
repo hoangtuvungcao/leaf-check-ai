@@ -15,4 +15,9 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     reports = relationship("Report", back_populates="owner")
-    datasets = relationship("DatasetContribution", back_populates="owner")
+    datasets = relationship(
+        "DatasetContribution",
+        back_populates="owner",
+        foreign_keys="DatasetContribution.user_id",
+    )
+    chat_sessions = relationship("ChatSession", back_populates="owner")

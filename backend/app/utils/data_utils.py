@@ -1,205 +1,326 @@
-import unicodedata
-import re
-import os
-from pathlib import Path
-from PIL import Image
-import io
-import time
-import shutil
-import random
-import glob
-import uuid
-import json
+from __future__ import annotations
 
-# Xác định đường dẫn gốc (từ file này: app/utils/data_utils.py -> app/utils -> app -> backend)
-# Backend Dir là cha của app
-BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
-DATA_COMMUNITY_DIR = BACKEND_DIR / "data_community"
-IMAGES_TRAIN_DIR = DATA_COMMUNITY_DIR / "images" / "train"
-IMAGES_VAL_DIR = DATA_COMMUNITY_DIR / "images" / "val"
+import io
+import json
+import re
+import unicodedata
+import uuid
+from hashlib import sha256
+from pathlib import Path, PureWindowsPath
+from typing import Any, Iterable
+
+from PIL import Image, ImageOps
+
+from app.core.config import cai_dat
+
+BACKEND_DIR = cai_dat.BACKEND_DIR
+DATA_COMMUNITY_DIR = cai_dat.DATA_COMMUNITY_DIR
+IMAGES_TRAIN_DIR = cai_dat.COMMUNITY_TRAIN_DIR
+IMAGES_VAL_DIR = cai_dat.COMMUNITY_VAL_DIR
+IMAGES_PENDING_DIR = cai_dat.COMMUNITY_PENDING_DIR
+IMAGES_REJECTED_DIR = cai_dat.COMMUNITY_REJECTED_DIR
 MAPPING_FILE = BACKEND_DIR / "app" / "core" / "disease_mapping.json"
 APP_DIR = BACKEND_DIR / "app"
 
-def _background_ai_update(label: str, display_name: str):
-    # Hàm chạy ngầm để lấy thông tin từ AI
-    try:
-        # Đợi 2 giây để đảm bảo request chính đã commit database
-        import time
-        time.sleep(2)
-        
-        from app.services.gemini_service import chuyen_gia
-        import json
-        
-        print(f"--- [Background AI] Đang lấy thông tin chuyên sâu cho: {display_name} (label: {label}) ---")
-        ai_info = chuyen_gia.lay_thong_tin_chuan(label, display_name)
-        
-        if ai_info:
-            # 1. Cập nhật mapping file
-            with open(MAPPING_FILE, "r", encoding="utf-8") as f:
-                mapping = json.load(f)
-            
-            mapping[label] = ai_info
-            
-            with open(MAPPING_FILE, "w", encoding="utf-8") as f:
-                json.dump(mapping, f, ensure_ascii=False, indent=4)
-            print(f"--- [Background AI] Đã cập nhật xong mapping cho {label} ---")
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+PLACEHOLDER_TREATMENTS = {
+    "Đang cập nhật...",
+    "Đang cập nhật phác đồ điều trị từ AI...",
+    "Đã đóng góp dữ liệu mới.",
+}
 
-            # 2. Cập nhật các bản ghi Report trong Database mang label này
-            try:
-                from app.db.session import SessionLocal
-                from app.models.report import Report
-                
-                db = SessionLocal()
-                # Chuẩn hóa display_name để so khớp (trim khoảng trắng)
-                dn = display_name.strip()
-                
-                # Tìm các report có disease_name khớp với display_name này 
-                # (Tối ưu: Chỉ quét các bản ghi mang placeholder đặc trưng)
-                placeholders = [
-                    "Đã đóng góp dữ liệu mới.",
-                    "Đang cập nhật phác đồ điều trị từ AI...",
-                    "Đang cập nhật..."
-                ]
-                
-                reports_to_update = db.query(Report).filter(
-                    Report.disease_name == dn,
-                    Report.treatment_summary.in_(placeholders) | 
-                    Report.treatment_summary.like("%Đang cập nhật phác đồ điều trị từ AI...%")
-                ).all()
-                
-                print(f"--- [Background AI] Tìm thấy {len(reports_to_update)} báo cáo cần cập nhật cho [{dn}] ---")
-                
-                if reports_to_update:
-                    new_treatment = ai_info.get("treatment", "Không có thông tin điều trị.")
-                    for report in reports_to_update:
-                        if report.treatment_summary and "Đang cập nhật phác đồ điều trị từ AI..." in report.treatment_summary:
-                            # Giữ lại tiền tố "Đã sửa đổi bởi người dùng" nếu có
-                            report.treatment_summary = report.treatment_summary.replace(
-                                "Đang cập nhật phác đồ điều trị từ AI...",
-                                new_treatment
-                            )
-                        else:
-                            report.treatment_summary = new_treatment
-                    db.commit()
-                    print(f"--- [Background AI] Đã cập nhật xong phác đồ cho {len(reports_to_update)} báo cáo ---")
-                db.close()
-            except Exception as db_e:
-                print(f"Lỗi khi cập nhật database trong background: {db_e}")
-        else:
-            print(f"--- [Background AI] Không lấy được thông tin từ AI cho {display_name} ---")
 
-    except Exception as e:
-        print(f"Lỗi khi chạy AI: {e}")
-
-def update_disease_mapping(label: str, display_name: str):
-    # Cập nhật mapping cơ bản lập tức để Backend có tên hiển thị ngay
-    import json
-    import threading
-
-    if not MAPPING_FILE.exists():
-        mapping = {}
-    else:
-        try:
-            with open(MAPPING_FILE, "r", encoding="utf-8") as f:
-                mapping = json.load(f)
-        except Exception:
-            mapping = {}
-
-    needs_ai = False
-    
-    if label not in mapping or isinstance(mapping[label], str):
-        # Tạo placeholder lập tức
-        mapping[label] = {
-            "name": display_name,
-            "description": f"Dữ liệu cộng đồng cho {display_name}.",
-            "treatment": "Đang cập nhật phác đồ điều trị từ AI..."
-        }
-        needs_ai = True
-        with open(MAPPING_FILE, "w", encoding="utf-8") as f:
-            json.dump(mapping, f, ensure_ascii=False, indent=4)
-    elif mapping[label].get("treatment") in ["Đang cập nhật...", "Đang cập nhật phác đồ điều trị từ AI...", "Đã đóng góp dữ liệu mới."]:
-        needs_ai = True
-
-    # Nếu cần thông tin chuyên sâu, chạy ngầm để không bắt người dùng đợi
-    if needs_ai:
-        thread = threading.Thread(target=_background_ai_update, args=(label, display_name))
-        thread.start()
-
-def ensure_directories():
-    #Đảm bảo các thư mục cần thiết tồn tại
+def ensure_directories() -> None:
     IMAGES_TRAIN_DIR.mkdir(parents=True, exist_ok=True)
+    IMAGES_VAL_DIR.mkdir(parents=True, exist_ok=True)
+    IMAGES_PENDING_DIR.mkdir(parents=True, exist_ok=True)
+    IMAGES_REJECTED_DIR.mkdir(parents=True, exist_ok=True)
+    cai_dat.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    cai_dat.TRAINING_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def resolve_backend_storage_path(path_or_url: str | Path) -> Path:
+    raw = str(path_or_url or "").strip()
+    if not raw:
+        return BACKEND_DIR
+
+    if raw.startswith("/static/"):
+        return APP_DIR / raw.lstrip("/")
+
+    if raw.startswith("/media/"):
+        relative_path = raw.replace("/media/", "", 1)
+        return DATA_COMMUNITY_DIR / relative_path
+
+    path = Path(raw)
+    if path.is_absolute() or PureWindowsPath(raw).is_absolute():
+        return path
+
+    return BACKEND_DIR / raw.lstrip("/")
+
 
 def normalize_label(text: str) -> str:
-    #Chuyển đổi tên cây/bệnh tiếng Việt sang label chuẩn cho folder.
-    #Ví dụ: "Cây Xoài - Bệnh Thán Thư" -> "cay_xoai_benh_than_thu"
     if not text:
         return "unknown"
-    
-    # 0. Thay thế các ký tự đặc biệt Tiếng Việt không thể tách dấu bằng NFKD
-    text = text.replace('đ', 'd').replace('Đ', 'D')
-    
-    # 1. Unicode Normalize (NFKD) để tách dấu
-    text = unicodedata.normalize('NFKD', text)
-    # 2. Encode sang ASCII, bỏ qua lỗi (mất dấu)
-    text = text.encode('ascii', 'ignore').decode('utf-8')
-    # 3. Lowercase
-    text = text.lower()
-    # 4. Thay thế ký tự không phải chữ/số bằng _
-    text = re.sub(r'[^a-z0-9]+', '_', text)
-    # 5. Xóa _ ở đầu/cuối
-    text = text.strip('_')
-    
-    return text
 
-def save_community_image(image_bytes: bytes, plant_name: str, disease_name: str, source: str = "upload") -> str:
-    #Lưu ảnh vào folder data_community/images/train/<label>/
-    #Sử dụng UUID để đảm bảo không bị trùng tên khi có nhiều concurrent requests.
-    #Trả về đường dẫn tuyệt đối của file.
-    ensure_directories()
-    
-    # Validation cơ bản
-    if len(image_bytes) < 100: # File quá nhỏ (rác)
-        print("Error: Image too small")
-        return None
-        
-    # Tạo label chuẩn
+    normalized = text.replace("đ", "d").replace("Đ", "D")
+    normalized = unicodedata.normalize("NFKD", normalized)
+    normalized = normalized.encode("ascii", "ignore").decode("utf-8")
+    normalized = normalized.lower()
+    normalized = re.sub(r"[^a-z0-9]+", "_", normalized)
+    normalized = normalized.strip("_")
+    return normalized or "unknown"
+
+
+def canonicalize_class_label(label: str) -> str:
+    if not label:
+        return "unknown"
+
+    raw = label.strip()
+    if "__" in raw:
+        parts = raw.split("__")
+    elif ":" in raw:
+        parts = raw.split(":", 1)
+    else:
+        return normalize_label(raw)
+
+    normalized_parts = [normalize_label(part) for part in parts if normalize_label(part)]
+    if not normalized_parts:
+        return "unknown"
+    if len(normalized_parts) == 1:
+        return normalized_parts[0]
+    return "__".join(normalized_parts)
+
+
+def build_class_label(plant_name: str, disease_name: str) -> str:
     plant_label = normalize_label(plant_name)
     disease_label = normalize_label(disease_name)
-    
-    # Nếu plant và disease giống nhau hoặc disease rỗng, dùng plant
+
     if not disease_label or plant_label == disease_label:
-        full_label = plant_label
-    else:
-        full_label = f"{plant_label}__{disease_label}"
-    
-    # Tạo folder class (cả train và val)
-    class_dir = IMAGES_TRAIN_DIR / full_label
-    class_dir.mkdir(exist_ok=True, parents=True)
-    
-    # Tạo folder val tương ứng để cấu trúc hoàn chỉnh
-    val_class_dir = IMAGES_VAL_DIR / full_label
-    val_class_dir.mkdir(exist_ok=True, parents=True)
-    
-    # Tạo tên file: uuid_source.jpg (UUID đảm bảo duy nhất 100%)
-    unique_id = uuid.uuid4().hex
-    filename = f"{unique_id}_{source}.jpg"
-    file_path = class_dir / filename
-    
-    # Lưu ảnh
+        return plant_label
+    return f"{plant_label}__{disease_label}"
+
+
+def label_to_display_name(label: str) -> str:
+    canonical = canonicalize_class_label(label)
+    if "__" not in canonical:
+        return canonical.replace("_", " ").title()
+
+    plant, disease = canonical.split("__", 1)
+    return f"{plant.replace('_', ' ').title()}: {disease.replace('_', ' ').title()}"
+
+
+def load_disease_mapping() -> dict[str, dict[str, Any]]:
     try:
-        image = Image.open(io.BytesIO(image_bytes))
-        # Convert to RGB if RGBA (để lưu JPG)
-        if image.mode in ("RGBA", "P"):
+        from app.db.session import SessionLocal
+        from app.services.knowledge_base_service import knowledge_base_service
+
+        db = SessionLocal()
+        try:
+            mapping = knowledge_base_service.get_mapping(db, bootstrap_if_missing=True)
+            if mapping:
+                return mapping
+        finally:
+            db.close()
+    except Exception:
+        pass
+
+    if not MAPPING_FILE.exists():
+        return {}
+
+    with open(MAPPING_FILE, "r", encoding="utf-8") as file_obj:
+        raw_mapping = json.load(file_obj)
+
+    normalized_mapping: dict[str, dict[str, Any]] = {}
+    for raw_key, value in raw_mapping.items():
+        canonical_key = canonicalize_class_label(raw_key)
+        if isinstance(value, dict):
+            normalized_mapping[canonical_key] = {
+                "name": value.get("name") or label_to_display_name(canonical_key),
+                "description": value.get("description", "Không có mô tả."),
+                "treatment": value.get("treatment", "Đang cập nhật..."),
+            }
+        else:
+            normalized_mapping[canonical_key] = {
+                "name": str(value).strip() or label_to_display_name(canonical_key),
+                "description": f"Dữ liệu cộng đồng cho {label_to_display_name(canonical_key)}.",
+                "treatment": "Đang cập nhật phác đồ điều trị từ AI...",
+            }
+    return normalized_mapping
+
+
+def save_disease_mapping(mapping: dict[str, dict[str, Any]]) -> None:
+    normalized_mapping: dict[str, dict[str, Any]] = {}
+    for raw_key, value in mapping.items():
+        canonical_key = canonicalize_class_label(raw_key)
+        normalized_mapping[canonical_key] = {
+            "name": value.get("name") or label_to_display_name(canonical_key),
+            "description": value.get("description", "Không có mô tả."),
+            "treatment": value.get("treatment", "Đang cập nhật..."),
+        }
+
+    with open(MAPPING_FILE, "w", encoding="utf-8") as file_obj:
+        json.dump(normalized_mapping, file_obj, ensure_ascii=False, indent=4)
+
+
+def ensure_mapping_entry(
+    label: str,
+    display_name: str | None = None,
+    *,
+    mapping: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, dict[str, Any]]:
+    canonical_label = canonicalize_class_label(label)
+    mapping_data = mapping if mapping is not None else load_disease_mapping()
+
+    if canonical_label not in mapping_data:
+        mapping_data[canonical_label] = {
+            "name": display_name or label_to_display_name(canonical_label),
+            "description": f"Dữ liệu cộng đồng cho {display_name or label_to_display_name(canonical_label)}.",
+            "treatment": "Đang cập nhật phác đồ điều trị từ AI...",
+        }
+    return mapping_data
+
+
+def iter_image_files(directory: Path) -> Iterable[Path]:
+    if not directory.exists():
+        return []
+    return (
+        path
+        for path in sorted(directory.iterdir())
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
+    )
+
+
+def fingerprint_file(path: Path) -> str:
+    digest = sha256()
+    with open(path, "rb") as file_obj:
+        for chunk in iter(lambda: file_obj.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def normalize_image_bytes(
+    image_bytes: bytes,
+    *,
+    max_bytes: int | None = None,
+    max_dimension: int | None = None,
+    quality: int = 90,
+) -> bytes:
+    if not image_bytes:
+        raise ValueError("Ảnh rỗng hoặc không hợp lệ.")
+    if max_bytes and len(image_bytes) > max_bytes:
+        raise ValueError(f"Ảnh vượt quá giới hạn {max_bytes // (1024 * 1024)}MB.")
+
+    with Image.open(io.BytesIO(image_bytes)) as image:
+        image = ImageOps.exif_transpose(image)
+        if image.mode != "RGB":
             image = image.convert("RGB")
-            
-        image.save(file_path, "JPEG", quality=90)
-        print(f" Saved community image to {file_path}")
-        
-        # Tự động cập nhật mapping
-        display_name = f"{plant_name}: {disease_name}"
-        update_disease_mapping(full_label, display_name)
-        
-        return str(file_path)
-    except Exception as e:
-        print(f"Error saving image: {e}")
-        return None
+
+        if max_dimension and max(image.size) > max_dimension:
+            image.thumbnail((max_dimension, max_dimension), Image.Resampling.LANCZOS)
+
+        normalized_buffer = io.BytesIO()
+        image.save(normalized_buffer, format="JPEG", quality=quality, optimize=True)
+
+    normalized_bytes = normalized_buffer.getvalue()
+    if len(normalized_bytes) < 100:
+        raise ValueError("Ảnh quá nhỏ hoặc không đủ dữ liệu để xử lý.")
+    if max_bytes and len(normalized_bytes) > max_bytes:
+        raise ValueError(f"Ảnh sau khi chuẩn hóa vẫn vượt quá {max_bytes // (1024 * 1024)}MB.")
+    return normalized_bytes
+
+
+def save_normalized_image(
+    image_bytes: bytes,
+    target_dir: Path,
+    *,
+    source: str,
+) -> Path:
+    ensure_directories()
+    normalized_bytes = normalize_image_bytes(
+        image_bytes,
+        max_bytes=cai_dat.MAX_UPLOAD_IMAGE_BYTES,
+        max_dimension=cai_dat.MAX_IMAGE_DIMENSION,
+    )
+    return persist_normalized_image_bytes(normalized_bytes, target_dir, source=source)
+
+
+def persist_normalized_image_bytes(
+    normalized_bytes: bytes,
+    target_dir: Path,
+    *,
+    source: str,
+) -> Path:
+    ensure_directories()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}_{normalize_label(source)}.jpg"
+    target_path = target_dir / filename
+    target_path.write_bytes(normalized_bytes)
+    return target_path
+
+
+def save_labelled_image(
+    image_bytes: bytes,
+    label: str,
+    *,
+    display_name: str | None = None,
+    source: str = "upload",
+    split: str = "train",
+) -> str:
+    ensure_directories()
+    canonical_label = canonicalize_class_label(label)
+    if split == "pending":
+        root_dir = IMAGES_PENDING_DIR
+    elif split == "rejected":
+        root_dir = IMAGES_REJECTED_DIR
+    elif split == "val":
+        root_dir = IMAGES_VAL_DIR
+    else:
+        root_dir = IMAGES_TRAIN_DIR
+    class_dir = root_dir / canonical_label
+    saved_path = save_normalized_image(image_bytes, class_dir, source=source)
+
+    mapping = ensure_mapping_entry(canonical_label, display_name)
+    save_disease_mapping(mapping)
+    update_disease_mapping(canonical_label, display_name or label_to_display_name(canonical_label))
+    return str(saved_path)
+
+
+def save_community_image(
+    image_bytes: bytes,
+    plant_name: str,
+    disease_name: str,
+    source: str = "upload",
+    split: str = "train",
+) -> str:
+    full_label = build_class_label(plant_name, disease_name)
+    display_name = f"{plant_name.strip()}: {disease_name.strip()}"
+    return save_labelled_image(
+        image_bytes,
+        full_label,
+        display_name=display_name,
+        source=source,
+        split=split,
+    )
+
+def update_disease_mapping(label: str, display_name: str) -> None:
+    canonical_label = canonicalize_class_label(label)
+    plant_name, disease_name = label_to_display_name(canonical_label).split(":", 1) if ":" in label_to_display_name(canonical_label) else (display_name, display_name)
+    try:
+        from app.db.session import SessionLocal
+        from app.services.knowledge_base_service import knowledge_base_service
+
+        db = SessionLocal()
+        try:
+            entry = knowledge_base_service.get_or_create_entry(
+                db,
+                plant_name=(plant_name or display_name).strip(),
+                disease_name=(disease_name or display_name).strip(),
+                source="mapping_sync",
+                enqueue_enrichment=True,
+            )
+        finally:
+            db.close()
+    except Exception:
+        mapping = load_disease_mapping()
+        mapping = ensure_mapping_entry(canonical_label, display_name, mapping=mapping)
+        save_disease_mapping(mapping)

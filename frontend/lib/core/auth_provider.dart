@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'api_configuration.dart';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'api_constants.dart';
 
 class User {
   final int id;
@@ -80,17 +82,11 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final url =
-          Uri.parse('${ApiConstants.baseUrl}${ApiConstants.loginEndpoint}');
+      final url = ApiConstants.buildUri(ApiConstants.loginEndpoint);
       final response = await http.post(
         url,
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: {
-          'username': email,
-          'password': password,
-        },
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: {'username': email, 'password': password},
       );
 
       if (response.statusCode == 200) {
@@ -132,13 +128,10 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final url =
-          Uri.parse('${ApiConstants.baseUrl}${ApiConstants.registerEndpoint}');
+      final url = ApiConstants.buildUri(ApiConstants.registerEndpoint);
       final response = await http.post(
         url,
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'email': email,
           'password': password,

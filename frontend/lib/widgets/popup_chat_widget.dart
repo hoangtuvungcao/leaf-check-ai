@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:leaf_check_mobile/core/api_client.dart';
 import 'package:provider/provider.dart';
 import '../core/app_theme.dart';
@@ -18,16 +20,11 @@ class PopupChatWidget extends StatefulWidget {
 }
 
 class _PopupChatWidgetState extends State<PopupChatWidget> {
-  bool _isOpen = false;
-  final TextEditingController _controller = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
-  final FocusNode _focusNode = FocusNode();
-  final ApiClient _apiClient = ApiClient();
-  final ImagePicker _picker = ImagePicker();
-
-  final List<ChatMessage> _messages = [
-    ChatMessage(
-      text: '''
+  static const String _sessionMessagesKey = 'popup_chat_messages_v1';
+  static const String _sessionOpenKey = 'popup_chat_is_open_v1';
+  static const String _serverSessionKey = 'popup_chat_server_session_v1';
+  static const int _maxStoredMessages = 60;
+  static const String _welcomeText = '''
 👋 Xin chào! Tôi là chuyên gia AI
 
 Tôi có thể giúp bạn:
@@ -37,16 +34,24 @@ Tôi có thể giúp bạn:
 - Lập lịch bón phân, tưới nước  
 
 **Hãy hỏi tôi bất cứ điều gì!**
-''',
-      isUser: false,
-    ),
-  ];
+''';
+
+  bool _isOpen = false;
+  final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final FocusNode _focusNode = FocusNode();
+  final ApiClient _apiClient = ApiClient();
+  final ImagePicker _picker = ImagePicker();
+  final List<ChatMessage> _messages = [];
 
   bool _isLoading = false;
+  String? _serverSessionId;
 
   @override
   void initState() {
     super.initState();
+    _messages.add(_buildWelcomeMessage());
+    _restoreChatSession();
     _focusNode.addListener(() {
       if (_focusNode.hasFocus) {
         _scrollToBottom();
@@ -54,11 +59,85 @@ Tôi có thể giúp bạn:
     });
   }
 
+  ChatMessage _buildWelcomeMessage() {
+    return ChatMessage(text: _welcomeText, isUser: false);
+  }
+
+  bool _isWelcomeMessage(ChatMessage message) {
+    return !message.isUser &&
+        message.imagePath == null &&
+        message.text.trim() == _welcomeText.trim();
+  }
+
+  Future<void> _restoreChatSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    final storedMessages = prefs.getString(_sessionMessagesKey);
+    final storedIsOpen = prefs.getBool(_sessionOpenKey);
+    final storedServerSession = prefs.getString(_serverSessionKey);
+
+    List<ChatMessage> restoredMessages = [_buildWelcomeMessage()];
+    if (storedMessages != null && storedMessages.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(storedMessages);
+        if (decoded is List) {
+          final parsed = decoded
+              .whereType<Map<String, dynamic>>()
+              .map(ChatMessage.fromJson)
+              .toList();
+          if (parsed.isNotEmpty) {
+            restoredMessages = parsed;
+          }
+        }
+      } catch (_) {
+        restoredMessages = [_buildWelcomeMessage()];
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _messages
+        ..clear()
+        ..addAll(restoredMessages);
+      _isOpen = storedIsOpen ?? false;
+      _serverSessionId = storedServerSession;
+    });
+
+    if (_isOpen) {
+      _scrollToBottom();
+    }
+  }
+
+  Future<void> _persistChatSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    final serializableMessages = _messages.length > _maxStoredMessages
+        ? _messages.sublist(_messages.length - _maxStoredMessages)
+        : List<ChatMessage>.from(_messages);
+
+    await prefs.setString(
+      _sessionMessagesKey,
+      jsonEncode(
+        serializableMessages.map((message) => message.toJson()).toList(),
+      ),
+    );
+    await prefs.setBool(_sessionOpenKey, _isOpen);
+    if (_serverSessionId != null && _serverSessionId!.isNotEmpty) {
+      await prefs.setString(_serverSessionKey, _serverSessionId!);
+    } else {
+      await prefs.remove(_serverSessionKey);
+    }
+  }
+
+  Future<void> _saveAndScroll() async {
+    await _persistChatSession();
+    _scrollToBottom();
+  }
+
   void _toggleChat() {
     if (!mounted) return;
     setState(() {
       _isOpen = !_isOpen;
     });
+    _persistChatSession();
     if (_isOpen) {
       _scrollToBottom();
     }
@@ -68,18 +147,10 @@ Tôi có thể giúp bạn:
     if (!mounted) return;
     setState(() {
       _messages.clear();
-      _messages.add(ChatMessage(
-        text: '''
-👋 Xin chào! Tôi là chuyên gia AI
-
-Tôi có thể giúp bạn:
-- Chẩn đoán bệnh cây trồng  
-- Tư vấn cách xử lý bệnh  
-- Hướng dẫn chăm sóc cây  
-''',
-        isUser: false,
-      ));
+      _messages.add(_buildWelcomeMessage());
+      _serverSessionId = null;
     });
+    _persistChatSession();
   }
 
   void _scrollToBottom() {
@@ -106,30 +177,40 @@ Tôi có thể giúp bạn:
         _isLoading = true;
       });
     }
-    _scrollToBottom();
+    await _saveAndScroll();
 
     try {
-      final List<Map<String, dynamic>> history = _messages.map((m) {
-        return {
-          'role': m.isUser ? 'user' : 'model',
-          'parts': [
-            {
-              'text': m.text.isEmpty && m.imagePath != null
-                  ? "Hãy phân tích bệnh và đưa ra phác đồ điều trị cho ảnh này."
-                  : m.text
-            }
-          ],
-        };
-      }).toList();
+      final List<Map<String, dynamic>> history = _messages
+          .where((m) => !_isWelcomeMessage(m))
+          .map((m) {
+            return {
+              'role': m.isUser ? 'user' : 'model',
+              'parts': [
+                {
+                  'text': m.text.isEmpty && m.imagePath != null
+                      ? "Hãy phân tích bệnh và đưa ra phác đồ điều trị cho ảnh này."
+                      : m.text,
+                }
+              ],
+            };
+          })
+          .toList();
 
-      final response = await _apiClient.sendChatMessage(text, history);
+      final response = await _apiClient.sendChatMessage(
+        text,
+        history,
+        _serverSessionId,
+      );
 
       if (mounted) {
         setState(() {
-          _messages.add(ChatMessage(text: response, isUser: false));
+          _serverSessionId = response['session_id']?.toString();
+          _messages.add(
+            ChatMessage(text: response['message']?.toString() ?? '', isUser: false),
+          );
           _isLoading = false;
         });
-        _scrollToBottom();
+        await _saveAndScroll();
       }
     } catch (e) {
       if (mounted) {
@@ -137,7 +218,7 @@ Tôi có thể giúp bạn:
           _messages.add(ChatMessage(text: "Lỗi kết nối AI: $e", isUser: false));
           _isLoading = false;
         });
-        _scrollToBottom();
+        await _saveAndScroll();
       }
     }
   }
@@ -157,17 +238,23 @@ Tôi có thể giúp bạn:
           _isLoading = true;
         });
       }
-      _scrollToBottom();
+      await _saveAndScroll();
 
       try {
-        final response = await _apiClient.analyzeImageWithChatbot(image);
+        final response = await _apiClient.analyzeImageWithChatbot(
+          image,
+          _serverSessionId,
+        );
 
         if (mounted) {
           setState(() {
-            _messages.add(ChatMessage(text: response, isUser: false));
+            _serverSessionId = response['session_id']?.toString();
+            _messages.add(
+              ChatMessage(text: response['message']?.toString() ?? '', isUser: false),
+            );
             _isLoading = false;
           });
-          _scrollToBottom();
+          await _saveAndScroll();
         }
       } catch (e) {
         if (mounted) {
@@ -176,7 +263,7 @@ Tôi có thể giúp bạn:
                 .add(ChatMessage(text: "Lỗi phân tích: $e", isUser: false));
             _isLoading = false;
           });
-          _scrollToBottom();
+          await _saveAndScroll();
         }
       }
     } catch (e) {
@@ -443,8 +530,18 @@ Tôi có thể giúp bạn:
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: kIsWeb
-                      ? Image.network(message.imagePath!, fit: BoxFit.cover)
-                      : Image.file(File(message.imagePath!), fit: BoxFit.cover),
+                      ? Image.network(
+                          message.imagePath!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              _buildMissingImagePlaceholder(),
+                        )
+                      : Image.file(
+                          File(message.imagePath!),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              _buildMissingImagePlaceholder(),
+                        ),
                 ),
               ),
             if (hasText)
@@ -489,6 +586,24 @@ Tôi có thể giúp bạn:
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildMissingImagePlaceholder() {
+    return Container(
+      color: const Color(0xFFF1F3F4),
+      alignment: Alignment.center,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+          SizedBox(height: 8),
+          Text(
+            "Ảnh đã gửi",
+            style: TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+        ],
       ),
     );
   }

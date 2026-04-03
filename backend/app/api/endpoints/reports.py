@@ -1,20 +1,20 @@
+from pathlib import Path
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy.orm import Session
 from sqlalchemy import desc
-from typing import List, Optional
+from sqlalchemy.orm import Session
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+
+from app.api import deps
 from app.db.session import get_db
 from app.models.report import Report
 from app.models.user import User
-from app.api import deps
-from fastapi.templating import Jinja2Templates
-from pathlib import Path
-from pydantic import BaseModel
-from app.models.dataset import DatasetContribution
-import shutil
-import os
-import json
-from app.utils.data_utils import save_community_image, normalize_label, MAPPING_FILE, APP_DIR
+from app.services.data_collection import data_collector
+from app.services.knowledge_base_service import knowledge_base_service
+from app.utils.data_utils import build_class_label
 
 router = APIRouter()
 APP_DIR = Path(__file__).resolve().parent.parent.parent
@@ -114,15 +114,10 @@ async def correct_my_report(
     # Kiểm tra xem label mới đã có phác đồ chưa
     new_treatment = None
     try:
-        plant_label = normalize_label(correction.plant_name)
-        disease_label = normalize_label(correction.disease_name)
-        label = plant_label if (not disease_label or plant_label == disease_label) else f"{plant_label}__{disease_label}"
-        
-        if MAPPING_FILE.exists():
-            with open(MAPPING_FILE, "r", encoding="utf-8") as f:
-                mapping = json.load(f)
-                if label in mapping and isinstance(mapping[label], dict):
-                    new_treatment = mapping[label].get("treatment")
+        label = build_class_label(correction.plant_name, correction.disease_name)
+        mapping = knowledge_base_service.get_mapping(db)
+        if label in mapping and isinstance(mapping[label], dict):
+            new_treatment = mapping[label].get("treatment")
     except Exception as e:
         print(f"Error checking mapping: {e}")
 
@@ -137,46 +132,24 @@ async def correct_my_report(
     
     report.is_incorrect = 1
     
-    # 2. Add to Community Dataset for training
+    # 2. Add to review queue để admin duyệt trước khi đưa vào training
     
-    filename = Path(report.image_path).name
-    
-    # Possible absolute paths for the source image
-    possible_paths = [
-        APP_DIR / "static" / "uploads" / filename,
-        APP_DIR.parent / "data_community" / "images" / "train" / Path(report.image_path).parent.name / filename,
-        APP_DIR.parent / "data_community" / "images" / "val" / Path(report.image_path).parent.name / filename
-    ]
-    
-    image_bytes = None
-    for p in possible_paths:
-        if p.exists():
-            try:
-                with open(p, "rb") as f:
-                    image_bytes = f.read()
-                break
-            except:
-                continue
-    
+    image_bytes = data_collector.resolve_report_image_bytes(report)
     if image_bytes:
-        saved_path = save_community_image(image_bytes, correction.plant_name, correction.disease_name, source="correction")
-        if saved_path:
-            contribution = DatasetContribution(
-                user_id=current_user.id,
-                file_path=saved_path,
-                description=f"Correction from Report #{report.id}: {display_name}",
-                status="approved"
-            )
-            db.add(contribution)
-            
-            # Update correction label in report for tracking
-            plant_label = normalize_label(correction.plant_name)
-            disease_label = normalize_label(correction.disease_name)
-            if not disease_label or plant_label == disease_label:
-                full_label = plant_label
-            else:
-                full_label = f"{plant_label}__{disease_label}"
-            report.correction_label = full_label
+        feedback = data_collector.save_feedback(
+            db,
+            image_path_relative=report.image_path,
+            ai_pred=old_disease,
+            user_correct=f"{correction.plant_name}__{correction.disease_name}",
+            plant_name=correction.plant_name,
+            disease_name=correction.disease_name,
+            report_id=report.id,
+        )
+        if feedback:
+            report.correction_label = build_class_label(correction.plant_name, correction.disease_name)
 
     db.commit()
-    return {"success": True, "message": "Cảm ơn bạn! Báo cáo đã được cập nhật và lưu để cải thiện AI."}
+    return {
+        "success": True,
+        "message": "Cảm ơn bạn. Báo cáo đã được cập nhật và chuyển vào hàng chờ duyệt dữ liệu.",
+    }

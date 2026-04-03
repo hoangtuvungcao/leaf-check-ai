@@ -1,0 +1,260 @@
+{
+    "generated_at": "2026-04-02T09:16:17.487681",
+    "unique_images": 21896,
+    "class_count": 24,
+    "duplicate_groups": 21,
+    "conflicting_duplicates": [],
+    "broken_files": [],
+    "counts_by_label": {
+        "ca_chua__dom_den": 1,
+        "ca_chua__dom_dich": 1404,
+        "ca_chua__dom_septoria": 1771,
+        "ca_chua__dom_vi_khuan": 2127,
+        "ca_chua__dom_vong": 1000,
+        "ca_chua__kham_la_virus": 373,
+        "ca_chua__khoe_manh": 1585,
+        "ca_chua__moc_la": 952,
+        "ca_chua__moc_suong": 1901,
+        "ca_chua__nhen_do": 1677,
+        "ca_chua__nhen_do_two_spotted_spider_mite": 1,
+        "ca_chua__xoan_la_virus": 3208,
+        "ca_phe__gi_sat": 309,
+        "ca_phe__khoe_manh": 284,
+        "ca_phe__phoma": 388,
+        "ca_phe__sau_ve_bua": 284,
+        "khoai_tay__dom_vong": 1000,
+        "khoai_tay__khoe_manh": 152,
+        "khoai_tay__moc_suong": 1000,
+        "ot_chuong__dom_vi_khuan": 997,
+        "ot_chuong__khoe_manh": 1478,
+        "tieu__den_la": 1,
+        "tieu__ri_sat_tao_la": 1,
+        "tieu__than_thu": 2
+    },
+    "counts_by_source": {
+        "base_train": {
+            "ca_chua__dom_dich": 1404,
+            "ca_chua__dom_septoria": 1771,
+            "ca_chua__dom_vi_khuan": 2127,
+            "ca_chua__dom_vong": 1000,
+            "ca_chua__kham_la_virus": 373,
+            "ca_chua__khoe_manh": 1591,
+            "ca_chua__moc_la": 952,
+            "ca_chua__moc_suong": 1909,
+            "ca_chua__nhen_do": 1676,
+            "ca_chua__xoan_la_virus": 3208,
+            "ca_phe__gi_sat": 308,
+            "ca_phe__khoe_manh": 284,
+            "ca_phe__phoma": 388,
+            "ca_phe__sau_ve_bua": 284,
+            "khoai_tay__dom_vong": 1000,
+            "khoai_tay__khoe_manh": 152,
+            "khoai_tay__moc_suong": 1000,
+            "ot_chuong__dom_vi_khuan": 997,
+            "ot_chuong__khoe_manh": 1478
+        },
+        "community_train": {
+            "ca_chua__dom_den": 1,
+            "ca_chua__nhen_do": 1,
+            "ca_chua__nhen_do_two_spotted_spider_mite": 1,
+            "ca_phe__gi_sat": 1,
+            "tieu__den_la": 1,
+            "tieu__ri_sat_tao_la": 1,
+            "tieu__than_thu": 2
+        },
+        "community_val": {
+            "ca_chua__dom_den": 1,
+            "ca_chua__nhen_do": 1,
+            "ca_chua__nhen_do_two_spotted_spider_mite": 1,
+            "ca_phe__gi_sat": 1,
+            "tieu__den_la": 1,
+            "tieu__ri_sat_tao_la": 1,
+            "tieu__than_thu": 1
+        }
+    },
+    "rare_classes": {
+        "ca_chua__dom_den": 1,
+        "ca_chua__nhen_do_two_spotted_spider_mite": 1,
+        "tieu__den_la": 1,
+        "tieu__ri_sat_tao_la": 1,
+        "tieu__than_thu": 2
+    },
+    "imbalance_ratio": 3208.0,
+    "dimensions_summary": {
+        "ca_chua__dom_dich": {
+            "sample_count": 1404,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__dom_septoria": {
+            "sample_count": 1771,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__dom_vi_khuan": {
+            "sample_count": 2127,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__dom_vong": {
+            "sample_count": 1000,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__kham_la_virus": {
+            "sample_count": 373,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__khoe_manh": {
+            "sample_count": 1591,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__moc_la": {
+            "sample_count": 952,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__moc_suong": {
+            "sample_count": 1909,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__nhen_do": {
+            "sample_count": 1678,
+            "min_width": 256,
+            "max_width": 1922,
+            "min_height": 256,
+            "max_height": 931
+        },
+        "ca_chua__xoan_la_virus": {
+            "sample_count": 3208,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_phe__gi_sat": {
+            "sample_count": 310,
+            "min_width": 1000,
+            "max_width": 2048,
+            "min_height": 561,
+            "max_height": 1024
+        },
+        "ca_phe__khoe_manh": {
+            "sample_count": 284,
+            "min_width": 2048,
+            "max_width": 2048,
+            "min_height": 1024,
+            "max_height": 1024
+        },
+        "ca_phe__phoma": {
+            "sample_count": 388,
+            "min_width": 2048,
+            "max_width": 2048,
+            "min_height": 1024,
+            "max_height": 1024
+        },
+        "ca_phe__sau_ve_bua": {
+            "sample_count": 284,
+            "min_width": 2048,
+            "max_width": 2048,
+            "min_height": 1024,
+            "max_height": 1024
+        },
+        "khoai_tay__dom_vong": {
+            "sample_count": 1000,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "khoai_tay__khoe_manh": {
+            "sample_count": 152,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "khoai_tay__moc_suong": {
+            "sample_count": 1000,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ot_chuong__dom_vi_khuan": {
+            "sample_count": 997,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ot_chuong__khoe_manh": {
+            "sample_count": 1478,
+            "min_width": 256,
+            "max_width": 256,
+            "min_height": 256,
+            "max_height": 256
+        },
+        "ca_chua__dom_den": {
+            "sample_count": 2,
+            "min_width": 800,
+            "max_width": 800,
+            "min_height": 533,
+            "max_height": 533
+        },
+        "ca_chua__nhen_do_two_spotted_spider_mite": {
+            "sample_count": 2,
+            "min_width": 750,
+            "max_width": 750,
+            "min_height": 563,
+            "max_height": 563
+        },
+        "tieu__den_la": {
+            "sample_count": 2,
+            "min_width": 1046,
+            "max_width": 1046,
+            "min_height": 874,
+            "max_height": 874
+        },
+        "tieu__ri_sat_tao_la": {
+            "sample_count": 2,
+            "min_width": 450,
+            "max_width": 450,
+            "min_height": 300,
+            "max_height": 300
+        },
+        "tieu__than_thu": {
+            "sample_count": 3,
+            "min_width": 1000,
+            "max_width": 1000,
+            "min_height": 561,
+            "max_height": 561
+        }
+    },
+    "excluded_from_training": {
+        "ca_chua__dom_den": 1,
+        "ca_chua__nhen_do_two_spotted_spider_mite": 1,
+        "tieu__den_la": 1,
+        "tieu__ri_sat_tao_la": 1,
+        "tieu__than_thu": 2
+    }
+}

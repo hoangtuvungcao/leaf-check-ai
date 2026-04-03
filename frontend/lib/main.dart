@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'core/auth_provider.dart';
-import 'core/app_theme.dart';
-import 'core/globals.dart';
-import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
-import 'screens/admin/admin_dashboard.dart';
 
-import 'widgets/popup_chat_widget.dart';
-import 'screens/history_screen.dart';
+import 'core/app_navigator.dart';
+import 'core/app_theme.dart';
+import 'core/auth_provider.dart';
+import 'screens/admin/admin_dashboard.dart';
 import 'screens/contribute_screen.dart';
+import 'screens/history_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
+import 'widgets/popup_chat_widget.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,9 +22,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-      ],
+      providers: [ChangeNotifierProvider(create: (_) => AuthProvider())],
       child: MaterialApp(
         navigatorKey: navigatorKey,
         title: 'Leaf-Check AI',
@@ -69,9 +67,7 @@ class SplashScreen extends StatelessWidget {
         if (auth.isLoading) {
           return const Scaffold(
             body: Center(
-              child: CircularProgressIndicator(
-                color: AppTheme.primary,
-              ),
+              child: CircularProgressIndicator(color: AppTheme.primary),
             ),
           );
         }
@@ -88,9 +84,7 @@ class SplashScreen extends StatelessWidget {
 
         return const Scaffold(
           body: Center(
-            child: CircularProgressIndicator(
-              color: AppTheme.primary,
-            ),
+            child: CircularProgressIndicator(color: AppTheme.primary),
           ),
         );
       },
